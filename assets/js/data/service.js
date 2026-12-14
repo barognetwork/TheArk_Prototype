@@ -1,5 +1,5 @@
 /* GLOBAL LOCAL 시안 — 가상 서비스 데이터
-   모든 이름·매장·글은 지어낸 것이며, 외부 요청은 한 건도 하지 않는다. */
+   모든 이름·매장·글은 지어낸 것이다. 외부로 나가는 요청은 아래 시안용 사진뿐이다. */
 window.GL = window.GL || {};
 
 GL.LANG = { ko: '한국어', en: 'English', ja: '日本語', 'zh-CN': '简体中文', th: 'ไทย' };
@@ -15,6 +15,32 @@ GL.CITIES = [
   { id: 'tokyo', name: { ko: '도쿄', en: 'Tokyo' }, open: false },
   { id: 'bangkok', name: { ko: '방콕', en: 'Bangkok' }, open: false }
 ];
+
+/* ── 시안용 사진 ──
+   Unsplash 무료 사진을 주소로 불러온다(파일로 저장하지 않음). [사진 번호, 찍은 사람]
+   자리: hero = 홈 검색 영역, area = 동네 카드, city = 준비 중 도시, post = 글 카드, cat = 글 분류 기본, store = 매장 카드 */
+GL.PHOTO_BASE = 'https://images.unsplash.com/photo-';
+GL.PHOTOS = {
+  hero: ['1703825864792-5880081beaaf', 'Elliot Gouy'],
+  'area:yeonnam': ['1699962747889-ad55dcf89ac4', 'Rebecca Clarke'],
+  'area:seongsu': ['1746234931520-dafe2842b8f3', 'lee seunghyub'],
+  'area:myeongdong': ['1538670178144-b8db27bad945', 'Cait Ellis'],
+  'area:itaewon': ['1605656761288-05f68742b776', 'KIBOCK DO'],
+  'city:busan': ['1723707303970-9e8e73721dd0', 'YMA'],
+  'city:tokyo': ['1778512828600-4a6540a1a115', 'Simone Mascellari'],
+  'city:bangkok': ['1656299435456-41f88298b11c', 'Mentozs Sys'],
+  'post:p1': ['1495150434753-f8ceb319e9dc', 'Markus Krisetya'],
+  'post:p2': ['1761303506087-9788d0a98e87', 'Cecelia Chang'],
+  'post:p3': ['1784897390386-ed76ed8f79d6', 'Dhiemas Afif Febriyan'],
+  'post:p7': ['1662510139857-5f48a756b63b', 'kyoungil kim'],
+  'post:p4': ['1689527612745-a90ea8805008', 'Soyoung HAN'],
+  'post:p5': ['1775380900537-51cbb8ea9888', 'T (@tanyabarrow)'],
+  'post:p6': ['1710880694444-970aaf7e7f97', 'Melody Zimmerman'],
+  'store:s1': ['1572268152063-4a744292db1b', 'Kim Deachul'],
+  'store:s2': ['1643250048998-7ffa83ae2c63', 'QingYu'],
+  'store:s3': ['1604335398980-ededcadcc37d', 'Oli Woodman']
+};
+Object.assign(GL.PHOTOS, { 'cat:transport': GL.PHOTOS['post:p1'], 'cat:food': GL.PHOTOS['post:p2'], 'cat:life': GL.PHOTOS['post:p7'], 'cat:shopping': GL.PHOTOS['post:p4'], 'cat:meet': GL.PHOTOS['post:p6'] });
 
 GL.CATS = [
   { id: 'all', ko: '전체', en: 'All' }, { id: 'q', ko: '질문만', en: 'Questions' }, { id: 'food', ko: '맛집', en: 'Food' },

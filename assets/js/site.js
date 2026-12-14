@@ -188,13 +188,18 @@
 
   /* ── 홈 ── */
   const sec = (title, sub, more) => `<div class="sec"><div><h2>${title}</h2>${sub ? `<small>${sub}</small>` : ''}</div><span class="sp"></span>${more || ''}</div>`;
+  /* 시안용 사진 — 번호가 정해진 꼴(숫자-16진수)일 때만 넣고, 불러오지 못하면 지워서 회색 상자가 보이게 한다 */
+  const photo = (w, h, ...keys) => {
+    const p = keys.map(k => GL.PHOTOS[k]).find(Boolean);
+    return p && /^\d+-[0-9a-f]+$/.test(p[0]) ? `<img class="ph" src="${GL.PHOTO_BASE}${p[0]}?w=${w}&h=${h}&fit=crop&q=70&auto=format" alt="" loading="lazy" decoding="async">` : '';
+  };
   const CATIC = { q: 'ask', food: 'bowl', transport: 'bus', life: 'life', shopping: 'bag', meet: 'people' };
   const catName = id => { const c = GL.CATS.find(x => x.id === id); return c ? L(c.id === 'q' ? '질문' : c.ko, c.en) : ''; };
   function hotTile(p) {
     const foreign = p.lang !== S.lang, title = foreign && p.title[S.lang] ? p.title[S.lang] : p.title.orig;
     const n = p.answers.filter(a => !a.hidden).length, a = city().areas.find(x => x.id === p.area);
     return `<article class="pcard" data-act="open" data-id="${p.id}" tabindex="0" role="link">
-      <div class="cover cv-${p.cat}">${ic(CATIC[p.cat] || 'chat')}${p.answers.some(x => x.accepted) ? `<span class="cvtag">${L('채택 완료', 'Answered')}</span>` : ''}</div>
+      <div class="cover">${photo(480, 320, 'post:' + p.id, 'cat:' + p.cat)}${ic(CATIC[p.cat] || 'chat')}${p.answers.some(x => x.accepted) ? `<span class="cvtag">${L('채택 완료', 'Answered')}</span>` : ''}</div>
       <div class="pbody"><small>${catName(p.cat)} · ${esc(P(a && a.name))}</small><h3>${esc(title)}</h3>
         <div class="ptags"><span>${GL.LANG[p.lang]}</span>${foreign && p.title[S.lang] ? `<span>${L('번역 제공', 'Translated')}</span>` : ''}</div>
         <div class="tmeta"><span class="cnt">${ic('chat')}${L(`답변 ${n}`, `${n} answers`)}</span><span class="cnt">${ic('mark')}${p.saves}</span></div></div>
@@ -203,7 +208,7 @@
   function storeTile(s, i) {
     const ad = i === 0;
     return `<article class="pcard" data-act="${ad ? 'ad' : 'go'}" data-to="store" data-id="${s.id}" tabindex="0" role="link">
-      <div class="cover cv-store${i}">${ic('shop')}${ad ? `<span class="adtag">${L('광고', 'Ad')}</span>` : ''}</div>
+      <div class="cover">${photo(480, 320, 'store:' + s.id)}${ic('shop')}${ad ? `<span class="adtag">${L('광고', 'Ad')}</span>` : ''}</div>
       <div class="pbody"><small>${L('가상 매장', 'Sample store')} · ${esc(P(s.tags)[0])}</small><h3>${esc(P(s.name))}</h3>
         <div class="ptags">${P(s.tags).slice(1, 3).map(t => `<span>${esc(t)}</span>`).join('')}</div>
         <div class="tmeta">${s.coupon ? `<span class="cpn">${ic('ticket')}${esc(P(s.coupon))}</span>` : `<span>${L('쿠폰 없음', 'No coupon')}</span>`}${ad ? `<span class="sp"></span>${mk('A11')}` : ''}</div></div>
@@ -225,14 +230,14 @@
     const hot = all.filter(p => p.type === 'q').slice().sort((x, y) => y.answers.length - x.answers.length).slice(0, 6);
     const cats = GL.CATS.filter(c => c.id !== 'all');
     const s1 = DB.stores[0], m1 = DB.meetups[0], ex = post('p2');
-    const areas = city().areas.map((a, i) => `<button type="button" class="acard ac-${i % 4}${S.area === a.id ? ' on' : ''}" aria-pressed="${S.area === a.id}" data-act="area" data-id="${a.id}"><b>${esc(P(a.name))}</b><small>${L(`글 ${visible().filter(p => p.area === a.id).length}개`, `${visible().filter(p => p.area === a.id).length} posts`)}</small></button>`).join('')
-      + GL.CITIES.filter(c => !c.open).map(c => `<span class="acard off"><b>${esc(P(c.name))}</b><small>${L('준비 중', 'Coming later')}</small></span>`).join('');
+    const areas = city().areas.map(a => `<button type="button" class="acard${S.area === a.id ? ' on' : ''}" aria-pressed="${S.area === a.id}" data-act="area" data-id="${a.id}">${photo(320, 420, 'area:' + a.id)}<b>${esc(P(a.name))}</b><small>${L(`글 ${visible().filter(p => p.area === a.id).length}개`, `${visible().filter(p => p.area === a.id).length} posts`)}</small></button>`).join('')
+      + GL.CITIES.filter(c => !c.open).map(c => `<span class="acard off">${photo(320, 420, 'city:' + c.id)}<b>${esc(P(c.name))}</b><small>${L('준비 중', 'Coming later')}</small></span>`).join('');
     return `<header class="top home m-only">
         <a class="citybtn" href="${href('city')}">${ic('pin')}<span><b>${esc(P(area().name))}</b><small>${esc(P(city().name))}</small></span>${ic('down')}</a>
         <span class="sp"></span>${mk('A10')}
         <a class="iconbtn" href="${href('noti')}" aria-label="${L('알림', 'Notifications')}">${ic('bell')}<i class="dot"></i></a>
       </header>
-      <section class="hero">
+      <section class="hero">${photo(1600, 640, 'hero')}
         <div class="hero-in">
           <h1>${L('동네 사람에게 물어보세요', 'Ask the neighborhood')}</h1>
           <p>${L(`${esc(P(area().name))}에 사는 사람들이 여러 언어로 답해 드려요`, `People living in ${esc(P(area().name))} answer in many languages`)}</p>
@@ -242,15 +247,15 @@
         </div>
         <div class="bubbles" aria-hidden="true"><span>안녕하세요</span><span>Hello</span><span>こんにちは</span><span>你好</span><span>สวัสดี</span></div>
       </section>
-      <div class="catrow">${cats.map(c => `<button type="button" class="catbtn${S.cat === c.id ? ' on' : ''}" aria-pressed="${S.cat === c.id}" data-act="hcat" data-id="${c.id}"><i class="cv-${c.id}">${ic(CATIC[c.id])}</i><span>${catName(c.id)}</span></button>`).join('')}
-        <a class="catbtn" href="${href('local')}"><i class="cv-store0">${ic('shop')}</i><span>${L('매장', 'Stores')}</span></a>
-        <a class="catbtn" href="${href('local')}"><i class="cv-store1">${ic('ticket')}</i><span>${L('쿠폰', 'Coupons')}</span></a>
+      <div class="catrow">${cats.map(c => `<button type="button" class="catbtn${S.cat === c.id ? ' on' : ''}" aria-pressed="${S.cat === c.id}" data-act="hcat" data-id="${c.id}"><i>${ic(CATIC[c.id])}</i><span>${catName(c.id)}</span></button>`).join('')}
+        <a class="catbtn" href="${href('local')}"><i>${ic('shop')}</i><span>${L('매장', 'Stores')}</span></a>
+        <a class="catbtn" href="${href('local')}"><i>${ic('ticket')}</i><span>${L('쿠폰', 'Coupons')}</span></a>
       </div>
       ${sec(L('지금 동네 소식', 'Happening now'))}
       <div class="hscroll promos">
-        <article class="promo pr-1" data-act="write" tabindex="0" role="link"><span><small>${L('어떤 언어로 써도 됩니다', 'Write in any language')}</small><b>${L('궁금한 것을 동네에 물어보세요', 'Ask anything about the area')}</b><i>${L('질문하기', 'Ask now')}</i></span>${ic('ask')}</article>
-        <article class="promo pr-2" data-act="ad" tabindex="0" role="link"><span><small><em class="adtag">${L('광고', 'Ad')}</em> ${esc(P(s1.name))}${mk('A11')}</small><b>${esc(P(s1.coupon))}</b><i>${L('쿠폰 받기', 'Get coupon')}</i></span>${ic('ticket')}</article>
-        <article class="promo pr-3" data-act="go" data-to="meetup" data-id="${m1.id}" tabindex="0" role="link"><span><small>${esc(P(m1.when))}</small><b>${esc(P(m1.title))}</b><i>${L('모임 보기', 'See meetup')}</i></span>${ic('people')}</article>
+        <article class="promo" data-act="write" tabindex="0" role="link"><span><small>${L('어떤 언어로 써도 됩니다', 'Write in any language')}</small><b>${L('궁금한 것을 동네에 물어보세요', 'Ask anything about the area')}</b><i>${L('질문하기', 'Ask now')}</i></span>${ic('ask')}</article>
+        <article class="promo" data-act="ad" tabindex="0" role="link"><span><small><em class="adtag">${L('광고', 'Ad')}</em> ${esc(P(s1.name))}${mk('A11')}</small><b>${esc(P(s1.coupon))}</b><i>${L('쿠폰 받기', 'Get coupon')}</i></span>${ic('ticket')}</article>
+        <article class="promo" data-act="go" data-to="meetup" data-id="${m1.id}" tabindex="0" role="link"><span><small>${esc(P(m1.when))}</small><b>${esc(P(m1.title))}</b><i>${L('모임 보기', 'See meetup')}</i></span>${ic('people')}</article>
       </div>
       ${sec(L('동네 둘러보기', 'Browse areas'), esc(P(city().name)), `<a class="seeall" href="${href('city')}">${L('더 보기', 'More')}</a>`)}
       <div class="hscroll areas">${areas}</div>
@@ -275,16 +280,16 @@
           <div class="bub b2"><small>English · ${L('자동 번역', 'Auto-translated')}</small>${esc(ex.title.en)}</div>
         </div></section></div>` : ''}
       <div class="feats w-only">
-        <div class="feat"><i class="cv-q">${ic('ask')}</i><h3>${L('내 언어로 질문하기', 'Ask in your language')}</h3><p>${L('한국어가 서툴러도 괜찮아요. 쓰기 편한 언어로 남기면 동네 사람들이 읽고 답합니다.', 'No Korean needed. Write in the language you are comfortable with.')}</p><button type="button" class="ghost" data-act="write">${L('질문하기', 'Ask a question')}</button></div>
-        <div class="feat"><i class="cv-life">${ic('chat')}</i><h3>${L('아는 만큼 답하기', 'Answer what you know')}</h3><p>${L('살면서 알게 된 동네 이야기를 나눠 주세요. 질문한 사람이 도움이 된 답변을 채택합니다.', 'Share what you have learned living here. Askers mark the answer that helped.')}</p><button type="button" class="ghost" data-act="hcat" data-id="q">${L('질문 둘러보기', 'Browse questions')}</button></div>
-        <div class="feat"><i class="cv-store0">${ic('shop')}</i><h3>${L('우리 가게 알리기', 'Promote your store')}</h3><p>${L('매장 소개와 쿠폰을 여러 언어로 보여 줄 수 있습니다. 실제 결제는 연결돼 있지 않습니다.', 'Show your store and coupons in many languages. No real payments are connected.')}</p><button type="button" class="ghost" data-act="go" data-to="biz">${L('사업자 센터', 'Business center')}</button></div>
+        <div class="feat"><i>${ic('ask')}</i><h3>${L('내 언어로 질문하기', 'Ask in your language')}</h3><p>${L('한국어가 서툴러도 괜찮아요. 쓰기 편한 언어로 남기면 동네 사람들이 읽고 답합니다.', 'No Korean needed. Write in the language you are comfortable with.')}</p><button type="button" class="ghost" data-act="write">${L('질문하기', 'Ask a question')}</button></div>
+        <div class="feat"><i>${ic('chat')}</i><h3>${L('아는 만큼 답하기', 'Answer what you know')}</h3><p>${L('살면서 알게 된 동네 이야기를 나눠 주세요. 질문한 사람이 도움이 된 답변을 채택합니다.', 'Share what you have learned living here. Askers mark the answer that helped.')}</p><button type="button" class="ghost" data-act="hcat" data-id="q">${L('질문 둘러보기', 'Browse questions')}</button></div>
+        <div class="feat"><i>${ic('shop')}</i><h3>${L('우리 가게 알리기', 'Promote your store')}</h3><p>${L('매장 소개와 쿠폰을 여러 언어로 보여 줄 수 있습니다. 실제 결제는 연결돼 있지 않습니다.', 'Show your store and coupons in many languages. No real payments are connected.')}</p><button type="button" class="ghost" data-act="go" data-to="biz">${L('사업자 센터', 'Business center')}</button></div>
       </div>
       <div class="w-only">${sec(L('GLOBAL LOCAL은 이렇게 운영합니다', 'How GLOBAL LOCAL works'))}</div>
       <div class="whys w-only">
-        <div class="why"><i class="cv-transport">${ic('globe')}</i><h3>${L('원문은 그대로', 'Originals stay intact')}</h3><p>${L('번역은 덧붙여 보여 줄 뿐, 쓴 글을 바꾸지 않습니다.', 'Translation is an overlay. Your text is never changed.')}</p></div>
-        <div class="why"><i class="cv-life">${ic('pin')}</i><h3>${L('동네 단위로', 'Neighborhood by neighborhood')}</h3><p>${L('고른 지역의 글과 매장, 모임만 모아 보여 줍니다.', 'You see posts, stores and meetups for the area you pick.')}</p></div>
-        <div class="why"><i class="cv-shopping">${ic('flag')}</i><h3>${L('신고와 검수', 'Reports and moderation')}</h3><p>${L('신고된 글은 운영자가 확인하고, 처리 이력을 남깁니다.', 'Reported content is reviewed by moderators, with a record kept.')}</p></div>
-        <div class="why"><i class="cv-food">${ic('ticket')}</i><h3>${L('광고는 광고라고', 'Ads are labeled')}</h3><p>${L('광고와 쿠폰은 일반 글과 구분해 표시합니다.', 'Ads and coupons are clearly marked apart from posts.')}</p></div>
+        <div class="why"><i>${ic('globe')}</i><h3>${L('원문은 그대로', 'Originals stay intact')}</h3><p>${L('번역은 덧붙여 보여 줄 뿐, 쓴 글을 바꾸지 않습니다.', 'Translation is an overlay. Your text is never changed.')}</p></div>
+        <div class="why"><i>${ic('pin')}</i><h3>${L('동네 단위로', 'Neighborhood by neighborhood')}</h3><p>${L('고른 지역의 글과 매장, 모임만 모아 보여 줍니다.', 'You see posts, stores and meetups for the area you pick.')}</p></div>
+        <div class="why"><i>${ic('flag')}</i><h3>${L('신고와 검수', 'Reports and moderation')}</h3><p>${L('신고된 글은 운영자가 확인하고, 처리 이력을 남깁니다.', 'Reported content is reviewed by moderators, with a record kept.')}</p></div>
+        <div class="why"><i>${ic('ticket')}</i><h3>${L('광고는 광고라고', 'Ads are labeled')}</h3><p>${L('광고와 쿠폰은 일반 글과 구분해 표시합니다.', 'Ads and coupons are clearly marked apart from posts.')}</p></div>
       </div>
       <div class="w-only">${sec(L('많이 찾는 주제', 'Popular topics'))}</div>
       <div class="topics w-only">${TOPICS.map(([ko, en], i) => `<button type="button" class="topic" data-act="topic" data-q="${esc(L(ko, en))}"><b>${i + 1}</b>${esc(L(ko, en))}</button>`).join('')}</div>`;
@@ -446,6 +451,7 @@
     const s = DB.stores.find(x => x.id === cur.id); if (!s) return missing();
     const c = S.coupons[s.id];
     return hdr(P(s.name)) + `<div class="detail">
+        <div class="cover">${photo(960, 420, 'store:' + s.id)}${ic('shop')}</div>
         <div class="cmeta"><span class="dim">${L('가상 매장 · 실제 업체가 아닙니다', 'Sample store · not a real business')}</span></div>
         <h2>${esc(P(s.name))}</h2>
         <p class="txt">${esc(P(s.intro))}</p>
@@ -541,7 +547,7 @@
   function gheader() {
     const me = meId() ? user(meId()) : null;
     const search = PAGE !== 'home' && PAGE !== 'search' ? `<form class="gsearch" data-form="search" role="search">${ic('search')}<label class="vh" for="gq">${L('검색어', 'Search')}</label><input id="gq" type="search" data-bind="q" value="${esc(S.q)}" placeholder="${L('동네 글 검색', 'Search posts')}" autocomplete="off"></form>` : '';
-    return `<div class="gnote">${L('와이어프레임 시안입니다 · 색과 이미지는 아직 정하지 않았고, 모든 글·매장·이름은 가상 데이터입니다', 'Wireframe prototype · colors and images are not decided yet, and all posts, stores and names are sample data')}</div>
+    return `<div class="gnote">${L('와이어프레임 시안입니다 · 색은 아직 정하지 않았고 사진은 시안용이며, 모든 글·매장·이름은 가상 데이터입니다', 'Wireframe prototype · colors are not decided yet, photos are placeholders, and all posts, stores and names are sample data')}</div>
       <header class="gh w-only">
         <div class="gh-in">
           <a class="logo" href="${href('home')}" aria-label="${L('디아크 홈', 'The Ark home')}"><i aria-hidden="true"></i>디아크</a>
@@ -570,7 +576,7 @@
         <div><h4>${L('사업자·운영', 'Business & moderation')}</h4>${a('biz', L('사업자 센터', 'Business center'))}${a('admin', L('운영자 검수', 'Moderation'))}${a('soon', L('확장 예정 기능', 'Coming later'))}</div>
         <div><h4>${L('시안 안내', 'About this prototype')}</h4><a href="${ROOT}prototype/web.html" target="_top">${L('설계 메모와 함께 보기 · 웹', 'View with design notes · web')}</a><a href="${ROOT}prototype/app.html" target="_top">${L('설계 메모와 함께 보기 · 앱', 'View with design notes · app')}</a><button type="button" data-act="reset">${L('처음 상태로 되돌리기', 'Reset to the start')}</button></div>
       </div>
-      <p class="gf-legal">${L('GLOBAL LOCAL 화면 시안 · 실제 서비스가 아닙니다. 모든 이름·매장·글·주소는 지어낸 가상 데이터이며, 입력한 내용은 이 브라우저 밖으로 전송되지 않습니다.', 'GLOBAL LOCAL design prototype · not a live service. All names, stores, posts and addresses are made up, and nothing you type leaves this browser.')}</p></footer>`;
+      <p class="gf-legal">${L('GLOBAL LOCAL 화면 시안 · 실제 서비스가 아닙니다. 모든 이름·매장·글·주소는 지어낸 가상 데이터이며, 입력한 내용은 이 브라우저 밖으로 전송되지 않습니다. 사진은 Unsplash의 무료 사진이며 시안용입니다.', 'GLOBAL LOCAL design prototype · not a live service. All names, stores, posts and addresses are made up, and nothing you type leaves this browser. Photos are free Unsplash photos used as placeholders.')}</p></footer>`;
   }
   function bnav() {
     const tabs = [['home', 'home', L('홈', 'Home')], ['search', 'search', L('검색', 'Search')], ['write', 'plus', L('글쓰기', 'Write')], ['local', 'shop', L('동네', 'Around')], ['me', 'user', L('내 정보', 'Me')]];
@@ -701,6 +707,7 @@
     clearLog() { S.log = []; S.usage = {}; }
   };
 
+  document.addEventListener('error', e => { if (e.target instanceof HTMLImageElement && e.target.classList.contains('ph')) e.target.remove(); }, true);
   document.addEventListener('click', e => {
     const el = e.target.closest('[data-act]'); if (!el || el.disabled) return;
     const fn = A[el.dataset.act]; if (!fn) return;

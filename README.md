@@ -2,7 +2,7 @@
 
 디아크(GLOBAL LOCAL · 국경 없는 동네)의 화면과 흐름을 실제 구축 전에 눌러 보기 위한 시안입니다. 서버와 DB가 없고, 모든 데이터는 지어낸 가상 데이터입니다.
 
-지금은 **와이어프레임 단계**입니다. 강조색과 이미지를 아직 정하지 않아 실제 화면은 흰색·회색·검정으로만 그렸고, 이미지가 들어갈 자리는 X 표시가 있는 회색 상자로 두었습니다.
+지금은 **와이어프레임 단계**입니다. 강조색을 아직 정하지 않아 화면은 흰색·회색·검정으로만 그렸습니다. 사진이 들어갈 자리에는 Unsplash의 무료 여행 사진을 시안용으로 넣었고, 사진이 뜨지 않으면 X 표시가 있는 회색 상자가 보입니다.
 
 ## 여는 방법
 
@@ -12,7 +12,7 @@
 | 웹 화면 + 설계 메모 | `prototype/web.html` |
 | 앱 화면 + 설계 메모 | `prototype/app.html` |
 
-설치할 것이 없고 외부로 나가는 요청도 없습니다. `index.html`은 창이 넓으면(900px 이상) 웹 배치로, 좁으면 앱 배치로 보입니다.
+설치할 것이 없습니다. 외부로 나가는 요청은 시안용 사진(`images.unsplash.com`)뿐입니다. `index.html`은 창이 넓으면(900px 이상) 웹 배치로, 좁으면 앱 배치로 보입니다.
 
 눌러서 바꾼 내용(로그인, 쓴 글, 받은 쿠폰 등)은 페이지를 옮겨도 이어지도록 그 브라우저 탭 안에만 저장됩니다. 탭을 닫거나 화면 아래의 「처음 상태로 되돌리기」를 누르면 처음으로 돌아갑니다.
 
@@ -38,7 +38,7 @@ pages/                  실제 화면 — 나머지 페이지
 assets/
   css/site.css          실제 화면의 글자·간격·배치 (색은 회색만)
   js/site.js            실제 화면의 구성과 버튼 동작
-  js/data/service.js    가상 글·매장·모임, 도시·지역
+  js/data/service.js    가상 글·매장·모임, 도시·지역, 시안용 사진 목록
   js/data/design.js     API·비용 항목, 화면별 내부 API, 개발 단계
 prototype/              설계 메모가 붙은 보기 (프로토타입 뷰어)
   web.html              웹 화면을 브라우저 창 틀에 띄움
@@ -71,6 +71,7 @@ prototype/              설계 메모가 붙은 보기 (프로토타입 뷰어)
 | 바꾸려는 것 | 파일 |
 |---|---|
 | 가상 글·매장·모임, 도시·지역 | `assets/js/data/service.js` |
+| 시안용 사진 바꾸기 | `assets/js/data/service.js`의 `GL.PHOTOS` (사진 번호와 찍은 사람) |
 | API·비용 항목 설명 (A01~A16), 화면별 내부 API, 개발 단계 | `assets/js/data/design.js` |
 | 화면 구성과 버튼 동작 | `assets/js/site.js` |
 | 글자·간격, 웹·앱 배치 | `assets/css/site.css` |
@@ -78,11 +79,36 @@ prototype/              설계 메모가 붙은 보기 (프로토타입 뷰어)
 | 새 페이지 추가 | `pages/`에 파일을 만들고 `site.js`의 화면 목록(`SC`)에 같은 이름으로 추가 |
 | 조작판, 설계 메모, 계산기 | `prototype/assets/viewer.js` |
 
-고친 뒤에는 `index.html`과 `prototype/web.html`을 새로고침해 눌러 보고, 브라우저 개발자 도구의 네트워크 탭에서 외부 요청이 없는지 확인합니다.
+고친 뒤에는 `index.html`과 `prototype/web.html`을 새로고침해 눌러 보고, 브라우저 개발자 도구의 네트워크 탭에서 사진(`images.unsplash.com`) 말고 다른 외부 요청이 없는지 확인합니다.
+
+## 시안용 사진
+
+사진은 모두 [Unsplash](https://unsplash.com)의 무료 사진이며, 파일로 저장하지 않고 주소로 불러옵니다. 실제 서비스에 쓸 사진이 정해지면 바꿉니다.
+
+| 자리 | 찍은 사람 |
+|---|---|
+| 홈 검색 영역 | Elliot Gouy (@gouyelliot) |
+| 홍대·연남 | Rebecca Clarke (@rebeccaclarke) |
+| 성수 | lee seunghyub (@sobalc) |
+| 명동·을지로 | Cait Ellis (@caitellis) |
+| 이태원·한남 | KIBOCK DO (@domain) |
+| 부산 | YMA (@anhsy) |
+| 도쿄 | Simone Mascellari (@simonardo) |
+| 방콕 | Mentozs Sys (@mentozs) |
+| 글 — 공항버스 | Markus Krisetya (@krisetya) |
+| 글 — 한식당 | Cecelia Chang (@ceceliaccc) |
+| 글 — 플리마켓 | Dhiemas Afif Febriyan (@afebriyan) |
+| 글 — 산책 코스 | kyoungil kim (@saintpapa) |
+| 글 — 기념품 | Soyoung HAN (@soflightsto) |
+| 글 — 세탁소 | T (@tanyabarrow) |
+| 글 — 모임 | Melody Zimmerman (@prairiepilgrim) |
+| 매장 — 국수 | Kim Deachul (@wiaone72) |
+| 매장 — 책방 | QingYu (@kukaka) |
+| 매장 — 세탁방 | Oli Woodman (@braintax) |
 
 ## 알아 둘 점
 
-- 홈 화면의 구성은 여행 플랫폼 홈의 일반적인 틀(큰 검색 영역, 분류, 배너, 카드 줄)을 참고했고, 글꼴·문구는 따로 만든 것입니다. 사진은 쓰지 않았습니다.
+- 홈 화면의 구성은 여행 플랫폼 홈의 일반적인 틀(큰 검색 영역, 분류, 배너, 카드 줄)을 참고했고, 글꼴·문구는 따로 만든 것입니다.
 - 프로토타입 뷰어의 어두운 바탕과 노랑·민트 표식은 설계 메모용 도구 색이라 그대로 두었습니다. 서비스 디자인의 색이 아닙니다.
 - 상단 로고는 「디아크」입니다. 페이지 제목과 본문 일부에는 아직 GLOBAL LOCAL 이름이 남아 있습니다.
 - 표식의 A01~A16과 내부 API 이름은 실제 운영 저장소(TheArk_Platform)의 `API_COST_REGISTER.md`, `ARCHITECTURE.md`를 따릅니다.
