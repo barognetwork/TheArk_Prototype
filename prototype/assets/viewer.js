@@ -29,7 +29,7 @@
       ? `<button type="button" role="tab" aria-selected="${screen}" class="${screen ? 'on' : ''}" data-act="view" data-v="screen">${label}</button>`
       : `<a href="${file}">${label}</a>`;
     document.getElementById('rail').innerHTML = `
-      <div class="brand"><span class="wm">Global<br>Local</span><span class="tagline">국경 없는 동네<br><em>프로토타입 · ${MODE === 'web' ? '웹' : '앱'}</em></span></div>
+      <div class="brand"><span class="wm">디아크</span><span class="tagline">국경 없는 동네<br><em>프로토타입 · ${MODE === 'web' ? '웹' : '앱'}</em></span></div>
       <div class="vtabs" role="tablist" aria-label="보기">
         <div class="vsplit">${frameTab('web', '웹 화면', 'web.html')}${frameTab('app', '앱 화면', 'app.html')}</div>
         <button type="button" role="tab" aria-selected="${S.view === 'steps'}" class="${S.view === 'steps' ? 'on' : ''}" data-act="view" data-v="steps">개발 단계</button>

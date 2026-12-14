@@ -541,10 +541,10 @@
   function gheader() {
     const me = meId() ? user(meId()) : null;
     const search = PAGE !== 'home' && PAGE !== 'search' ? `<form class="gsearch" data-form="search" role="search">${ic('search')}<label class="vh" for="gq">${L('검색어', 'Search')}</label><input id="gq" type="search" data-bind="q" value="${esc(S.q)}" placeholder="${L('동네 글 검색', 'Search posts')}" autocomplete="off"></form>` : '';
-    return `<div class="gnote">${L('화면 시안입니다 · 모든 글·매장·이름은 가상 데이터입니다', 'Design prototype · all posts, stores and names are sample data')}</div>
+    return `<div class="gnote">${L('와이어프레임 시안입니다 · 색과 이미지는 아직 정하지 않았고, 모든 글·매장·이름은 가상 데이터입니다', 'Wireframe prototype · colors and images are not decided yet, and all posts, stores and names are sample data')}</div>
       <header class="gh w-only">
         <div class="gh-in">
-          <a class="logo" href="${href('home')}"><i aria-hidden="true"></i>Global Local</a>
+          <a class="logo" href="${href('home')}" aria-label="${L('디아크 홈', 'The Ark home')}"><i aria-hidden="true"></i>디아크</a>
           ${search}<span class="sp"></span>
           <span class="seg sm" role="group" aria-label="${L('화면 언어', 'Display language')}"><button type="button" class="${S.lang === 'ko' ? 'on' : ''}" aria-pressed="${S.lang === 'ko'}" data-act="lang" data-v="ko">KO</button><button type="button" class="${S.lang === 'en' ? 'on' : ''}" aria-pressed="${S.lang === 'en'}" data-act="lang" data-v="en">EN</button></span>${mk('A01')}
           <a class="ghl" href="${href('saved')}">${L('저장함', 'Saved')}</a>
