@@ -10,12 +10,14 @@
   const PAGE = document.body.dataset.page || 'home', ROOT = document.body.dataset.root || '';
   const CUR = { name: PAGE, id: new URLSearchParams(location.search).get('id') };
   const EMBED = window.parent !== window; /* 프로토타입 뷰어(prototype/web.html, app.html) 안에서 열렸는지 */
+  const APPVIEW = EMBED && window.name === 'gl-app'; /* 웹 화면의 「앱」 미리보기 틀 안에서 열렸는지 */
+  if (APPVIEW) document.documentElement.classList.add('in-app');
   const FILE = { noti: 'notifications', biz: 'business', soon: 'coming-soon' };
   const href = (name, id) => ROOT + (name === 'home' ? 'index.html' : 'pages/' + (FILE[name] || name) + '.html') + (id ? '?id=' + encodeURIComponent(id) : '');
 
   const S = GL.S = {
     role: 'member', lang: 'ko', marks: true,
-    city: 'seoul', area: 'yeonnam', cat: 'all', q: '', wide: false, localTab: 'stores',
+    city: 'seoul', area: 'yeonnam', cat: 'all', q: '', wide: false, localTab: 'stores', side: true, toFeed: false,
     sheet: null, sel: null, flash: null,
     saved: new Set(['p2']), tr: {}, trCache: new Set(), pending: new Set(), ai: new Set(), blocked: new Set(), joined: new Set(),
     coupons: {}, log: [], usage: {}, audit: [], push: false, adClicked: false,
@@ -47,6 +49,11 @@
 
   /* ── 작은 부품 ── */
   const IC = {
+    menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+    phone: '<rect x="7" y="3" width="10" height="18" rx="2.2"/><path d="M10.5 17.5h3"/>',
+    brief: '<rect x="3.5" y="7.5" width="17" height="12" rx="2"/><path d="M9 7.5V5.5h6v2M3.5 13h17"/>',
+    shield: '<path d="M12 3.5 5 6v5.5c0 4.3 2.9 7.4 7 9 4.1-1.6 7-4.7 7-9V6z"/><path d="m9 12 2.2 2.2L15 10.4"/>',
+    clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
     home: '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/>',
     search: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
     plus: '<path d="M12 5v14M5 12h14"/>',
@@ -546,27 +553,59 @@
 
   function gheader() {
     const me = meId() ? user(meId()) : null;
-    const search = PAGE !== 'home' && PAGE !== 'search' ? `<form class="gsearch" data-form="search" role="search">${ic('search')}<label class="vh" for="gq">${L('검색어', 'Search')}</label><input id="gq" type="search" data-bind="q" value="${esc(S.q)}" placeholder="${L('동네 글 검색', 'Search posts')}" autocomplete="off"></form>` : '';
+    const search = PAGE !== 'search' ? `<form class="gsearch" data-form="search" role="search"><label class="vh" for="gq">${L('검색어', 'Search')}</label><input id="gq" type="search" data-bind="q" value="${esc(S.q)}" placeholder="${L('동네 글, 매장, 모임 검색', 'Search posts, stores, meetups')}" autocomplete="off"><button type="submit" aria-label="${L('검색', 'Search')}">${ic('search')}</button></form>` : '';
     return `<div class="gnote">${L('와이어프레임 시안입니다 · 색은 아직 정하지 않았고 사진은 시안용이며, 모든 글·매장·이름은 가상 데이터입니다', 'Wireframe prototype · colors are not decided yet, photos are placeholders, and all posts, stores and names are sample data')}</div>
       <header class="gh w-only">
-        <div class="gh-in">
-          <a class="logo" href="${href('home')}" aria-label="${L('디아크 홈', 'The Ark home')}"><i aria-hidden="true"></i>디아크</a>
-          ${search}<span class="sp"></span>
-          <span class="seg sm" role="group" aria-label="${L('화면 언어', 'Display language')}"><button type="button" class="${S.lang === 'ko' ? 'on' : ''}" aria-pressed="${S.lang === 'ko'}" data-act="lang" data-v="ko">KO</button><button type="button" class="${S.lang === 'en' ? 'on' : ''}" aria-pressed="${S.lang === 'en'}" data-act="lang" data-v="en">EN</button></span>${mk('A01')}
-          <a class="ghl" href="${href('saved')}">${L('저장함', 'Saved')}</a>
-          <a class="ghl" href="${href('noti')}">${L('알림', 'Alerts')}<i class="dot"></i></a>
-          ${me ? `<a class="ghl me" href="${href('me')}">${avatar(me)}${esc(me.name)}</a><button type="button" class="pill" data-act="write">${L('글쓰기', 'Write')}</button>`
-            : `<a class="ghl" href="${href('login')}">${L('회원가입', 'Sign up')}</a><a class="pill" href="${href('login')}">${L('로그인', 'Log in')}</a>`}
-        </div>
-        <nav class="gsub" aria-label="${L('지역과 메뉴', 'Areas and menu')}"><div class="gh-in">
-          <a class="gcity" href="${href('city')}">${ic('pin')}${esc(P(city().name))}</a>
-          ${city().areas.map(a => `<button type="button" class="${S.area === a.id ? 'on' : ''}" aria-pressed="${S.area === a.id}" data-act="area" data-id="${a.id}">${esc(P(a.name))}</button>`).join('')}
-          <span class="vr"></span>
-          <a class="${PAGE === 'local' && S.localTab === 'stores' ? 'on' : ''}" href="${href('local')}">${L('매장·쿠폰', 'Stores & coupons')}</a>
-          <button type="button" class="${PAGE === 'local' && S.localTab === 'meet' ? 'on' : ''}" data-act="meets">${L('모임', 'Meetups')}</button>
-          <a class="${PAGE === 'search' ? 'on' : ''}" href="${href('search')}">${L('검색', 'Search')}</a>
-        </div></nav>
+        <button type="button" class="iconbtn gmenu" data-act="side" aria-expanded="${S.side}" aria-controls="side" aria-label="${L('왼쪽 메뉴 접기·펴기', 'Toggle the side menu')}">${ic('menu')}</button>
+        <a class="logo" href="${href('home')}" aria-label="${L('디아크 홈', 'The Ark home')}"><i aria-hidden="true"></i>디아크</a>
+        ${search}<span class="sp"></span>
+        <button type="button" class="ghl keep" data-act="appview" aria-haspopup="dialog">${ic('phone')}${L('앱', 'App')}</button>
+        <a class="ghl" href="${href('biz')}">${L('가게 등록', 'List your store')}</a>
+        <span class="seg sm" role="group" aria-label="${L('화면 언어', 'Display language')}"><button type="button" class="${S.lang === 'ko' ? 'on' : ''}" aria-pressed="${S.lang === 'ko'}" data-act="lang" data-v="ko">KO</button><button type="button" class="${S.lang === 'en' ? 'on' : ''}" aria-pressed="${S.lang === 'en'}" data-act="lang" data-v="en">EN</button></span>${mk('A01')}
+        <a class="ghl" href="${href('saved')}">${L('저장함', 'Saved')}</a>
+        <a class="ghl" href="${href('noti')}">${L('알림', 'Alerts')}<i class="dot"></i></a>
+        ${me ? `<a class="ghl me" href="${href('me')}">${avatar(me)}${esc(me.name)}</a><button type="button" class="pill" data-act="write">${L('글쓰기', 'Write')}</button>`
+          : `<a class="pill" href="${href('login')}">${L('로그인/회원가입', 'Log in / Sign up')}</a>`}
       </header>`;
+  }
+  /* 왼쪽 세로 메뉴 (웹 배치) — 접으면 아이콘만 남는다 */
+  function gside() {
+    const item = (on, icon, label, attr, tag) => `<${tag || 'a'} class="si${on ? ' on' : ''}" ${attr} title="${label}"${on ? ' aria-current="page"' : ''}>${ic(icon)}<span>${label}</span></${tag || 'a'}>`;
+    const link = (name, icon, label, on) => item(on != null ? on : PAGE === name, icon, label, `href="${href(name)}"`);
+    const cat = (id, icon, label) => item(PAGE === 'home' && S.cat === id, icon, label, `type="button" data-act="scat" data-id="${id}"`, 'button');
+    const stores = (PAGE === 'local' && S.localTab === 'stores') || PAGE === 'store', meets = (PAGE === 'local' && S.localTab === 'meet') || PAGE === 'meetup';
+    return `<nav class="side w-only" id="side" aria-label="${L('주 메뉴', 'Main menu')}">
+        <a class="si area" href="${href('city')}" title="${L('도시·지역 바꾸기', 'Change city or area')}">${ic('pin')}<span><b>${esc(P(area().name))}</b><small>${esc(P(city().name))} · ${L('바꾸기', 'change')}</small></span></a>
+        <hr>
+        ${cat('all', 'home', L('홈', 'Home'))}${cat('q', 'ask', L('질문', 'Questions'))}${cat('food', 'bowl', L('맛집', 'Food'))}${cat('transport', 'bus', L('교통', 'Transit'))}${cat('life', 'life', L('생활', 'Daily life'))}${cat('shopping', 'bag', L('쇼핑', 'Shopping'))}
+        <hr>
+        ${link('local', 'shop', L('매장·쿠폰', 'Stores & coupons'), stores)}${item(meets, 'people', L('모임', 'Meetups'), 'type="button" data-act="meets"', 'button')}${link('search', 'search', L('검색', 'Search'))}
+        <hr>
+        ${link('saved', 'mark', L('저장함', 'Saved'))}${link('noti', 'bell', L('알림', 'Notifications'))}${link('me', 'user', L('내 정보', 'Me'))}
+        <hr>
+        ${link('biz', 'brief', L('사업자 센터', 'Business center'))}${link('admin', 'shield', L('운영자 검수', 'Moderation'))}${link('soon', 'clock', L('확장 예정 기능', 'Coming later'))}
+        <hr>
+        ${item(false, 'phone', L('앱', 'App'), 'type="button" data-act="appview" aria-haspopup="dialog"', 'button')}
+      </nav>`;
+  }
+  /* 웹 화면에서 「앱」을 누르면 뜨는 휴대폰 틀 — 지금 보던 페이지를 앱 배치로 보여 준다 */
+  function openApp() {
+    if (document.getElementById('appview')) return;
+    save();
+    const box = document.createElement('div');
+    box.id = 'appview'; box.className = 'appview'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', L('앱 화면 미리보기', 'App screen preview'));
+    box.innerHTML = `<div class="av-scrim" data-act="appclose"></div>
+      <div class="av-box">
+        <div class="av-bar"><b>${L('앱 화면', 'App screen')}</b><a href="${ROOT}prototype/app.html" target="_top">${L('설계 메모와 함께 보기', 'View with design notes')}</a><span class="sp"></span><button type="button" class="iconbtn" data-act="appclose" aria-label="${L('닫기', 'Close')}">${ic('x')}</button></div>
+        <div class="av-phone"><iframe name="gl-app" title="${L('앱 화면', 'App screen')}" src="${esc(location.pathname + location.search)}"></iframe></div>
+      </div>`;
+    document.body.appendChild(box); document.body.classList.add('av-open');
+    box.querySelector('button').focus();
+  }
+  function closeApp() {
+    const box = document.getElementById('appview'); if (!box) return;
+    box.remove(); document.body.classList.remove('av-open');
+    load(); S.flash = null; /* 휴대폰 틀 안에서 바뀐 내용(로그인, 쓴 글 등)을 이어받는다 */
   }
   function gfooter() {
     const a = (n, t) => `<a href="${href(n)}">${t}</a>`;
@@ -588,7 +627,7 @@
   /* ── 프로토타입 뷰어에 지금 상태 알리기 (같은 PC 안의 창끼리만 주고받는다) ── */
   const ORIGIN = /^https?:$/.test(location.protocol) ? location.origin : '*';
   function report() {
-    if (!EMBED) return;
+    if (!EMBED || APPVIEW) return;
     try { window.parent.postMessage({ gl: 1, type: 'state', page: PAGE, role: S.role, lang: S.lang, marks: S.marks, sel: S.sel, log: S.log, usage: S.usage, city: S.city, area: S.area }, ORIGIN); } catch (e) { /* 뷰어가 없으면 넘어간다 */ }
   }
 
@@ -596,11 +635,12 @@
   function render() {
     const act = document.activeElement, fid = act && act.id ? act.id : null, pos = fid && act.selectionStart != null ? act.selectionStart : null;
     const y = window.scrollY;
-    document.body.classList.toggle('marks-on', EMBED && S.marks);
+    document.body.classList.toggle('marks-on', EMBED && !APPVIEW && S.marks);
+    document.body.classList.toggle('side-min', !S.side);
     document.documentElement.lang = S.lang;
     document.title = (TITLES()[PAGE] || '') + ' — GLOBAL LOCAL';
     const screen = SC[PAGE] || SC.home;
-    document.getElementById('app').innerHTML = gheader() + `<main class="scr p-${PAGE}${entering ? ' enter' : ''}" id="scr">${screen(CUR)}</main>` + gfooter() + bnav() + sheet();
+    document.getElementById('app').innerHTML = gheader() + `<div class="lay">${gside()}<div class="col"><main class="scr p-${PAGE}${entering ? ' enter' : ''}" id="scr">${screen(CUR)}</main>${gfooter()}</div></div>` + bnav() + sheet();
     window.scrollTo(0, y);
     if (fid) { const f = document.getElementById(fid); if (f) { f.focus({ preventScroll: true }); if (pos != null && f.setSelectionRange && f.type !== 'email') { try { f.setSelectionRange(pos, pos); } catch (e) { /* 일부 입력 유형은 지원하지 않음 */ } } } }
     entering = false;
@@ -615,6 +655,8 @@
     S.flash = null; render(); save();
   }
 
+  const toFeed = down => { const f = down && document.getElementById('feedh'); if (f) f.scrollIntoView({ block: 'start' }); else window.scrollTo(0, 0); };
+
   /* ── 동작 ── */
   const A = {
     back, closeSheet() { S.sheet = null; },
@@ -624,6 +666,9 @@
     cat(el) { S.cat = el.dataset.id; },
     hcat(el) { S.cat = S.cat === el.dataset.id ? 'all' : el.dataset.id; setTimeout(() => { const f = document.getElementById('feedh'); if (f) f.scrollIntoView({ block: 'start' }); }, 0); },
     meets() { S.localTab = 'meet'; go('local'); },
+    side() { S.side = !S.side; },
+    scat(el) { S.cat = el.dataset.id; if (PAGE === 'home') setTimeout(toFeed, 0, S.cat !== 'all'); else { S.toFeed = S.cat !== 'all'; go('home'); } },
+    appview: openApp, appclose: closeApp,
     topic(el) { S.q = el.dataset.q; S.wide = true; go('search'); },
     search() { go('search'); },
     wide(el) { S.wide = el.dataset.v === '1'; },
@@ -719,7 +764,9 @@
   });
   document.addEventListener('keydown', e => {
     if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('article[data-act]')) { e.preventDefault(); e.target.click(); }
-    if (e.key === 'Escape' && S.sheet) { S.sheet = null; render(); }
+    if (e.key === 'Escape' && document.getElementById('appview')) { closeApp(); render(); save(); }
+    else if (e.key === 'Escape' && S.sheet) { S.sheet = null; render(); }
+    else if (e.key === 'Escape' && APPVIEW) { try { window.parent.postMessage({ gl: 1, type: 'appclose' }, ORIGIN); } catch (err) { /* 바깥 창이 없으면 넘어간다 */ } }
   });
   document.addEventListener('input', e => {
     const b = e.target.dataset.bind; if (!b) return;
@@ -730,7 +777,9 @@
   });
   const VIEWER_CMDS = ['role', 'lang', 'marks', 'cost', 'clearLog', 'jump', 'reset'];
   window.addEventListener('message', e => {
-    const d = e.data;
+    const d = e.data, av = document.querySelector('#appview iframe');
+    /* 휴대폰 틀 안에서 Esc를 누르면 닫는다 */
+    if (av && e.source === av.contentWindow && d && d.gl === 1 && d.type === 'appclose') { closeApp(); render(); save(); return; }
     if (!EMBED || e.source !== window.parent || !d || d.gl !== 1 || d.type !== 'cmd' || !VIEWER_CMDS.includes(d.act)) return;
     A[d.act]({ dataset: d.data || {} }); done();
   });
@@ -740,6 +789,8 @@
   /* ── 시작 ── */
   const flash = S.flash; S.flash = null;
   if (PAGE === 'home') S.biz.imp++;
+  const jump = PAGE === 'home' && S.toFeed; S.toFeed = false;
   render(); save();
+  if (jump) toFeed(true);
   if (flash) showToast(flash);
 })();
