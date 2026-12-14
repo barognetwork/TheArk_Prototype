@@ -83,6 +83,8 @@ prototype/              설계 메모가 붙은 보기 (프로토타입 뷰어)
 | 새 페이지 추가 | `pages/`에 파일을 만들고 `site.js`의 화면 목록(`SC`)에 같은 이름으로 추가 |
 | 조작판, 설계 메모, 계산기 | `prototype/assets/viewer.js` |
 
+각 페이지는 CSS·JS를 `site.js?v=날짜시각`처럼 버전 번호를 붙여 불러옵니다. CSS나 JS를 고쳐서 올릴 때는 모든 HTML의 이 번호를 새 값으로 바꿔야, 보는 사람의 브라우저가 예전 파일을 다시 쓰지 않습니다.
+
 고친 뒤에는 `index.html`과 `prototype/web.html`을 새로고침해 눌러 보고, 브라우저 개발자 도구의 네트워크 탭에서 사진(`images.unsplash.com`) 말고 다른 외부 요청이 없는지 확인합니다.
 
 ## 시안용 사진
