@@ -28,7 +28,7 @@ GL.COST = [
   { id: 'A10', name: '웹·앱 푸시 알림', kind: 'ext', ext: '외부 푸시 전달 서비스·플랫폼 연동 필요', unit: '발송 건수 · 서비스 운영비', fallback: '앱 안의 로컬 알림', step: '09', status: '보류 · 로컬 대체', pilot: '파일럿 이후', sends: '기기 토큰, 알림 문구',
     tags: ['외부 API 필요', '비용 발생 가능', '사용자 승인 필요'], demo: '알림 화면의 푸시 스위치를 켜면 발송하지 않고 기록만 남깁니다.' },
   { id: 'A11', name: '광고·쿠폰·QR', kind: 'in', ext: '자체 구현 가능', unit: '서버 · 영업 · 운영비', formula: '광고 수익 = 유효 클릭 × CPC + 검증된 성과 × CPA + 구독 수 × 요금 (같은 이벤트 중복 과금 금지)', fallback: '로컬 원장과 일회용 쿠폰', step: '07', status: '로컬 구현', pilot: '내부 기능', sends: '없음',
-    tags: ['즉시 개발 가능', '보안·법률 검토'], demo: '홈의 광고 배너 → 매장 → 쿠폰 받기 → 사용 처리 순서로 누르면 사업자 센터의 가상 성과가 함께 바뀝니다.',
+    tags: ['즉시 개발 가능', '보안·법률 검토'], demo: '홈의 광고 배너 → 매장 → 쿠폰 받기 → 사용 처리 순서로 누르면 매장·광고 관리(운영자 화면)의 가상 성과가 함께 바뀝니다.',
     note: '광고와 일반 추천을 명확히 구분해 표시해야 합니다(광고 표시 관련 검토).' },
   { id: 'A12', name: '사업자 구독·예약 결제', kind: 'ext', ext: '실제 결제 시 PG 연동 필요', unit: '결제 수수료 · 환불 · 정산 비용', formula: '실제 결제액 × 계약 수수료 + 건별 비용', fallback: '모의 원장', step: '07 / 09', status: '보류 · 승인 대기', pilot: '파일럿 이후', sends: '결제 정보 (PG사로 직접)',
     tags: ['외부 API 필요', '비용 발생 가능', '사용자 승인 필요', '보안·법률 검토'], demo: '구독 신청·예약 버튼을 누르면 돈이 오가지 않고 모의 원장에만 적습니다.',
@@ -58,7 +58,7 @@ GL.SCREENS = {
   local:  { title: '매장·모임 목록', step: '06', group: '1차 확장', costs: ['A04', 'A11'], apis: ['GET /places','GET /meetups (추가 제안)'] },
   store:  { title: '매장 상세·쿠폰', step: '06 / 07', group: '1차 확장', costs: ['A04', 'A11', 'A12'], apis: ['GET /places','POST /coupons (추가 제안)','POST /coupons/{id}/redemptions'] },
   meetup: { title: '모임 상세', step: '06', group: '1차 확장', costs: ['A09'], apis: ['POST /meetups/{id}/participants','DELETE /meetups/{id}/participants (추가 제안)'] },
-  biz:    { title: '사업자 센터', step: '07', group: '1차 확장', costs: ['A11', 'A12'], apis: ['POST /business/applications','POST /campaigns','GET /campaigns/{id}/stats (추가 제안)'] },
+  biz:    { title: '매장·광고 관리 (운영자)', step: '07', group: '1차 확장', costs: ['A11'], apis: ['POST /business/applications','POST /campaigns','GET /campaigns/{id}/stats (추가 제안)'] },
   admin:  { title: '운영자 검수', step: '04 / 08', group: '운영', costs: [], apis: ['GET /admin/reports','POST /admin/reports/{id}/actions'] },
   soon:   { title: '확장 예정 기능', step: '09', group: '2차 확장', costs: ['A12', 'A13', 'A09'], apis: ['(설계 단계 — 아직 없음)'] }
 };

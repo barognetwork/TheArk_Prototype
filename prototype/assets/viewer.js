@@ -19,10 +19,10 @@
   /* ── 왼쪽 조작판 ── */
   GL.renderRail = () => {
     const cur = S.page, screen = S.view === 'screen';
-    const roles = [['guest', '게스트'], ['member', '회원'], ['biz', '사업자'], ['admin', '운영자']];
+    const roles = [['guest', '게스트'], ['member', '회원'], ['admin', '운영자']];
     const jumps = [
       ['MVP', [['city', '도시·지역 선택'], ['login', '가입·로그인'], ['home', '홈'], ['post', '질문 상세·번역', 'p2'], ['write', '글쓰기'], ['search', '검색'], ['saved', '저장함'], ['me', '내 정보'], ['noti', '알림']]],
-      ['확장 맛보기', [['local', '매장·모임'], ['store', '매장·쿠폰', 's1'], ['meetup', '모임 상세', 'm1'], ['biz', '사업자 센터', '', 'biz'], ['soon', '확장 예정']]],
+      ['확장 맛보기', [['local', '매장·모임'], ['store', '매장·쿠폰', 's1'], ['meetup', '모임 상세', 'm1'], ['biz', '매장·광고 관리', '', 'admin'], ['soon', '확장 예정']]],
       ['운영', [['admin', '운영자 검수', '', 'admin']]]
     ];
     const frameTab = (m, label, file) => MODE === m
@@ -282,7 +282,7 @@
     /* 받은 값은 아는 형태만 골라서 적는다 */
     const known = id => !!GL.cost(id), str = v => String(v == null ? '' : v).slice(0, 80), num = v => (Number.isFinite(+v) ? +v : 0);
     S.page = GL.SCREENS[d.page] ? d.page : 'home';
-    S.role = ['guest', 'member', 'biz', 'admin'].includes(d.role) ? d.role : 'member';
+    S.role = ['guest', 'member', 'admin'].includes(d.role) ? d.role : 'member';
     S.lang = d.lang === 'en' ? 'en' : 'ko';
     S.marks = d.marks !== false;
     S.sel = known(d.sel) ? d.sel : null;

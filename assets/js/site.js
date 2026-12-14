@@ -17,7 +17,7 @@
 
   const S = GL.S = {
     role: 'member', lang: 'ko', marks: true,
-    city: 'seoul', area: 'yeonnam', cat: 'all', q: '', wide: false, localTab: 'stores', side: true, toFeed: false,
+    city: 'seoul', area: 'yeonnam', cat: 'all', q: '', wide: false, localTab: 'stores',
     sheet: null, sel: null, flash: null,
     saved: new Set(['p2']), tr: {}, trCache: new Set(), pending: new Set(), ai: new Set(), blocked: new Set(), joined: new Set(),
     coupons: {}, log: [], usage: {}, audit: [], push: false, adClicked: false,
@@ -38,6 +38,7 @@
       const raw = sessionStorage.getItem(KEY); if (!raw) return;
       const o = JSON.parse(raw); SETS.forEach(k => { o.S[k] = new Set(o.S[k]); });
       Object.assign(S, o.S); Object.assign(DB, o.DB); S.pending = new Set(); S.sheet = null;
+      if (!['guest', 'member', 'admin'].includes(S.role)) S.role = 'member';
     } catch (e) { /* 읽지 못하면 처음 상태로 시작 */ }
   }
   load();
@@ -49,11 +50,7 @@
 
   /* ── 작은 부품 ── */
   const IC = {
-    menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
     phone: '<rect x="7" y="3" width="10" height="18" rx="2.2"/><path d="M10.5 17.5h3"/>',
-    brief: '<rect x="3.5" y="7.5" width="17" height="12" rx="2"/><path d="M9 7.5V5.5h6v2M3.5 13h17"/>',
-    shield: '<path d="M12 3.5 5 6v5.5c0 4.3 2.9 7.4 7 9 4.1-1.6 7-4.7 7-9V6z"/><path d="m9 12 2.2 2.2L15 10.4"/>',
-    clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
     home: '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/>',
     search: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
     plus: '<path d="M12 5v14M5 12h14"/>',
@@ -86,7 +83,7 @@
   GL.ic = ic;
 
   const user = id => DB.users[id];
-  const meId = () => ({ member: 'me', biz: 'bizme', admin: 'adminme' }[S.role] || null);
+  const meId = () => ({ member: 'me', admin: 'adminme' }[S.role] || null);
   const types = () => ({ traveler: L('여행객', 'Traveler'), resident: L('거주 외국인', 'Resident'), local: L('현지 주민', 'Local'), biz: L('사업자', 'Business'), admin: L('운영자', 'Moderator') });
   const badge = t => `<span class="bdg bdg-${t}">${types()[t]}</span>`;
   const avatar = (u, lg) => `<span class="av av-${u.type}${lg ? ' av-lg' : ''}" aria-hidden="true">${esc(Array.from(u.name)[0])}</span>`;
@@ -190,7 +187,7 @@
   /* ── 화면 ── */
   const SC = {};
   const loginGate = title => hdr(title) + `<div class="form">${empty(L('로그인하면 질문하고 저장할 수 있어요', 'Log in to ask and save'), L('둘러보기는 누구나 할 수 있습니다', 'Anyone can browse'))}<a class="btn wide" href="${href('login')}">${L('가입·로그인', 'Sign up / Log in')}</a></div>`;
-  const roleGate = (title, role) => hdr(title) + `<div class="form">${empty(role === 'biz' ? L('사업자 계정 전용 화면입니다', 'Business accounts only') : L('운영자 전용 화면입니다', 'Moderators only'), L('시안에서는 테스트 계정으로 바꿔 볼 수 있습니다', 'In this prototype you can switch to a test account'))}<button type="button" class="btn wide" data-act="loginTest" data-v="${role}" data-stay="1">${role === 'biz' ? L('사업자 테스트 계정으로 보기', 'View as the business test account') : L('운영자 테스트 계정으로 보기', 'View as the moderator test account')}</button></div>`;
+  const roleGate = title => hdr(title) + `<div class="form">${empty(L('운영자 전용 화면입니다', 'Operators only'), L('시안에서는 테스트 계정으로 바꿔 볼 수 있습니다', 'In this prototype you can switch to a test account'))}<button type="button" class="btn wide" data-act="loginTest" data-v="admin" data-stay="1">${L('운영자 테스트 계정으로 보기', 'View as the operator test account')}</button></div>`;
   const missing = () => hdr('') + empty(L('찾을 수 없는 페이지입니다', 'Page not found'), L('주소가 바뀌었거나 없는 항목입니다', 'The item may have moved or does not exist'));
 
   /* ── 홈 ── */
@@ -271,10 +268,7 @@
       <div class="chips" role="tablist">${GL.CATS.map(c => `<button type="button" role="tab" aria-selected="${S.cat === c.id}" class="chip${S.cat === c.id ? ' on' : ''}" data-act="cat" data-id="${c.id}">${L(c.ko, c.en)}</button>`).join('')}</div>
       <div class="feed">${list.map(card).join('') || empty(L('아직 글이 없어요', 'Nothing here yet'), L('첫 질문을 남겨 보세요', 'Be the first to ask'))}</div>
       ${sec(L('동네 혜택', 'Local deals'), L('가상 매장', 'Sample stores'), `<a class="seeall" href="${href('local')}">${L('더 보기', 'More')}</a>`)}
-      <div class="hscroll pgrid">${DB.stores.map(storeTile).join('')}
-        <article class="pcard cta" data-act="go" data-to="biz" tabindex="0" role="link"><div class="cover">${ic('plus')}</div>
-          <div class="pbody"><small>${L('사업자', 'For businesses')}</small><h3>${L('우리 가게도 여러 언어로 소개하기', 'List your store in many languages')}</h3><div class="tmeta"><span>${L('사업자 센터로', 'Business center')}</span></div></div></article>
-      </div>
+      <div class="hscroll pgrid">${DB.stores.map(storeTile).join('')}</div>
       ${sec(L('이번 주 모임', 'Meetups this week'), '', `<button type="button" class="seeall" data-act="meets">${L('더 보기', 'More')}</button>`)}
       <div class="hscroll mgrid">${DB.meetups.map(meetTile).join('')}</div>
       ${ex ? `<div class="bandwrap"><section class="band">
@@ -289,7 +283,7 @@
       <div class="feats w-only">
         <div class="feat"><i>${ic('ask')}</i><h3>${L('내 언어로 질문하기', 'Ask in your language')}</h3><p>${L('한국어가 서툴러도 괜찮아요. 쓰기 편한 언어로 남기면 동네 사람들이 읽고 답합니다.', 'No Korean needed. Write in the language you are comfortable with.')}</p><button type="button" class="ghost" data-act="write">${L('질문하기', 'Ask a question')}</button></div>
         <div class="feat"><i>${ic('chat')}</i><h3>${L('아는 만큼 답하기', 'Answer what you know')}</h3><p>${L('살면서 알게 된 동네 이야기를 나눠 주세요. 질문한 사람이 도움이 된 답변을 채택합니다.', 'Share what you have learned living here. Askers mark the answer that helped.')}</p><button type="button" class="ghost" data-act="hcat" data-id="q">${L('질문 둘러보기', 'Browse questions')}</button></div>
-        <div class="feat"><i>${ic('shop')}</i><h3>${L('우리 가게 알리기', 'Promote your store')}</h3><p>${L('매장 소개와 쿠폰을 여러 언어로 보여 줄 수 있습니다. 실제 결제는 연결돼 있지 않습니다.', 'Show your store and coupons in many languages. No real payments are connected.')}</p><button type="button" class="ghost" data-act="go" data-to="biz">${L('사업자 센터', 'Business center')}</button></div>
+        <div class="feat"><i>${ic('ticket')}</i><h3>${L('동네 혜택 받기', 'Get local deals')}</h3><p>${L('매장 소개와 쿠폰을 내 언어로 볼 수 있습니다. 실제 결제는 연결돼 있지 않습니다.', 'See stores and coupons in your language. No real payments are connected.')}</p><button type="button" class="ghost" data-act="stores">${L('매장·쿠폰 보기', 'See stores & coupons')}</button></div>
       </div>
       <div class="w-only">${sec(L('GLOBAL LOCAL은 이렇게 운영합니다', 'How GLOBAL LOCAL works'))}</div>
       <div class="whys w-only">
@@ -406,7 +400,7 @@
       <div class="fl"><span class="lb">${L('나는', 'I am a')}</span><div class="chips wrap">${['traveler', 'resident', 'local'].map(k => `<button type="button" class="chip${S.signup.type === k ? ' on' : ''}" aria-pressed="${S.signup.type === k}" data-act="stype" data-v="${k}">${tp[k]}</button>`).join('')}</div></div>
       <div class="row"><button type="button" class="btn grow" data-act="signup">${L('이메일로 가입', 'Sign up with email')}</button>${mk('A06')}</div>
       <div class="fl"><span class="lb">${L('시안용 테스트 계정으로 바로 들어가기', 'Jump in with a prototype test account')}</span>
-        <div class="socials">${[['member', L('회원', 'Member')], ['biz', L('사업자', 'Business')], ['admin', L('운영자', 'Moderator')]].map(([v, l]) => `<button type="button" class="ghost" data-act="loginTest" data-v="${v}">${l}</button>`).join('')}</div></div>
+        <div class="socials">${[['member', L('회원', 'Member')], ['admin', L('운영자', 'Operator')]].map(([v, l]) => `<button type="button" class="ghost" data-act="loginTest" data-v="${v}">${l}</button>`).join('')}</div></div>
       <div class="or"><span>${L('또는', 'or')}</span></div>
       <div class="row"><div class="socials">${['Google', 'Apple', 'Kakao'].map(n => `<button type="button" class="ghost" data-act="social" data-v="${n}">${n}</button>`).join('')}</div>${mk('A05')}</div>
       <div class="row"><button type="button" class="ghost grow" data-act="sms">${L('휴대폰 인증 (비활성)', 'Phone verification (off)')}</button>${mk('A07')}</div>
@@ -425,7 +419,7 @@
         <div class="mrow static"><span><b>${L('화면 언어', 'Display language')}</b><small>${L('일본어·중국어·태국어는 확장 후보', 'Japanese, Chinese and Thai are planned')}</small></span><span class="sp"></span>${mk('A01')}
           <span class="seg sm"><button type="button" class="${S.lang === 'ko' ? 'on' : ''}" aria-pressed="${S.lang === 'ko'}" data-act="lang" data-v="ko">한국어</button><button type="button" class="${S.lang === 'en' ? 'on' : ''}" aria-pressed="${S.lang === 'en'}" data-act="lang" data-v="en">EN</button></span></div>
         ${item('go" data-to="noti', L('알림', 'Notifications'), S.push ? L('푸시 켜짐 (가상)', 'Push on (sample)') : L('앱 안에서만', 'In-app only'))}
-        ${item('go" data-to="biz', L('사업자 센터', 'Business center'), L('매장·쿠폰·광고 성과', 'Store, coupons, ad results'), '', S.role !== 'biz')}
+        ${item('go" data-to="biz', L('매장·광고 관리', 'Stores & ads admin'), L('매장·쿠폰·광고 등록과 성과', 'Register stores, coupons, ads · results'), '', S.role !== 'admin')}
         ${item('go" data-to="admin', L('운영자 검수', 'Moderation'), L('신고 처리와 이력', 'Reports and history'), '', S.role !== 'admin')}
         ${item('go" data-to="soon', L('확장 예정 기능', 'Coming later'), L('마켓 · AI 도우미 · 채팅', 'Market · AI helper · Chat'))}
         ${item('logout', L('로그아웃', 'Log out'))}
@@ -490,11 +484,20 @@
       </div>`;
   };
 
+  /* 매장·쿠폰·광고는 운영팀이 직접 등록한다. 상인(사업자)은 로그인하지 않는다 */
   SC.biz = () => {
-    if (S.role !== 'biz') return roleGate(L('사업자 센터', 'Business center'), 'biz');
+    const title = L('매장·광고 관리', 'Stores & ads admin');
+    if (S.role !== 'admin') return roleGate(title);
     const b = S.biz, spent = b.redeemed * 2000, won = n => n.toLocaleString('ko-KR') + L('원', ' KRW');
     const tile = (label, v, sub) => `<div class="tile"><small>${label}</small><b>${v}</b>${sub ? `<span>${sub}</span>` : ''}</div>`;
-    return hdr(L('사업자 센터', 'Business center'), `<span class="stage-tag">${L('1차 확장', 'Phase 2')}</span>`) + `<div class="form">
+    const rows = DB.stores.map((s, i) => `<div class="arow"><span><b>${esc(P(s.name))}</b> <small class="dim">${esc(P(s.tags)[0])}</small></span><span class="row">${s.coupon ? `<span class="cpn">${L('쿠폰', 'Coupon')}</span>` : ''}${i === 0 ? `<span class="adtag">${L('광고 중', 'Ad live')}</span>` : ''}</span></div>`).join('');
+    const add = label => `<button type="button" class="ghost grow" data-act="adminNew" data-v="${label}">${ic('plus')}${label}</button>`;
+    return hdr(title, `<span class="stage-tag">${L('운영자 전용', 'Operators only')}</span>`) + `<div class="form">
+      <p class="hint">${L('매장·쿠폰·광고는 운영팀이 이 화면에서 직접 등록합니다. 상인(사업자)은 로그인하지 않습니다.', 'Our team registers stores, coupons and ads here. Store owners do not log in.')}</p>
+      <div class="sech flat">${L('등록된 매장', 'Registered stores')} <b>${DB.stores.length}</b></div>
+      <div class="arealist">${rows}</div>
+      <div class="row">${add(L('매장 등록', 'Add store'))}${add(L('쿠폰 등록', 'Add coupon'))}${add(L('광고 등록', 'Add ad'))}</div>
+      <div class="sech flat">${L('광고 성과', 'Ad results')}</div>
       <p class="warn">${L('가상 집계입니다. 실제 매출·과금이 아닙니다.', 'Simulated figures. Not real revenue or charges.')}</p>
       <div class="row"><b>${esc(P(DB.stores[0].name))} · ${L('성과형 캠페인', 'Performance campaign')}</b><span class="sp"></span>${mk('A11')}</div>
       <div class="tiles">
@@ -506,12 +509,11 @@
         ${tile(L('남은 가상 예산', 'Simulated budget left'), won(b.budget - spent))}
       </div>
       <p class="hint">${L('이 캠페인은 쿠폰 사용 건만 과금합니다. 같은 방문에 클릭 요금을 겹쳐 받지 않습니다. 홈의 광고 배너 → 쿠폰 받기 → 사용 처리를 눌러 보면 숫자가 바뀝니다.', 'This campaign charges only for redeemed coupons, never for the click as well. Tap the home ad banner → get coupon → mark as used to see the numbers move.')}</p>
-      <div class="plan"><div><b>${L('사업자 구독', 'Business plan')}</b><small>${L('다국어 페이지 · 쿠폰 · 통계 — 월 39,000원부터 (가설)', 'Multilingual page · coupons · stats — from 39,000 KRW/mo (assumed)')}</small></div><button type="button" class="ghost" data-act="pay">${L('구독 신청', 'Subscribe')}</button>${mk('A12')}</div>
     </div>`;
   };
 
   SC.admin = () => {
-    if (S.role !== 'admin') return roleGate(L('운영자 검수', 'Moderation'), 'admin');
+    if (S.role !== 'admin') return roleGate(L('운영자 검수', 'Moderation'));
     const tgt = r => { const p = post(r.pid); if (r.kind === 'meetup') return P(DB.meetups.find(m => m.id === r.pid).title); if (!p) return '—'; return r.kind === 'answer' ? (p.answers.find(a => a.id === r.aid) || { text: { orig: '—' } }).text.orig : p.title.orig; };
     const rows = DB.reports.map(r => `<div class="rep ${r.status}">
         <div class="cmeta"><span class="rtag">${esc(r.reason)}</span><span class="dim">${{ post: L('글', 'Post'), answer: L('답변', 'Answer'), meetup: L('모임', 'Meetup') }[r.kind]} · ${L('신고자', 'by')} ${esc(user(r.by).name)}</span></div>
@@ -549,44 +551,26 @@
   /* ── 공통 틀: 웹 머리말·바닥글, 앱 아래 탭 ── */
   const TITLES = () => ({ home: L('홈', 'Home'), post: L('글', 'Post'), write: L('글쓰기', 'Write'), search: L('검색', 'Search'), saved: L('저장함', 'Saved'), city: L('도시 선택', 'Choose a city'),
     login: L('가입·로그인', 'Sign up / Log in'), me: L('내 정보', 'Me'), noti: L('알림', 'Notifications'), local: L('매장·모임', 'Stores & meetups'), store: L('매장', 'Store'), meetup: L('모임', 'Meetup'),
-    biz: L('사업자 센터', 'Business center'), admin: L('운영자 검수', 'Moderation'), soon: L('확장 예정 기능', 'Coming later') });
+    biz: L('매장·광고 관리', 'Stores & ads admin'), admin: L('운영자 검수', 'Moderation'), soon: L('확장 예정 기능', 'Coming later') });
 
   function gheader() {
     const me = meId() ? user(meId()) : null;
     const search = PAGE !== 'search' ? `<form class="gsearch" data-form="search" role="search"><label class="vh" for="gq">${L('검색어', 'Search')}</label><input id="gq" type="search" data-bind="q" value="${esc(S.q)}" placeholder="${L('동네 글, 매장, 모임 검색', 'Search posts, stores, meetups')}" autocomplete="off"><button type="submit" aria-label="${L('검색', 'Search')}">${ic('search')}</button></form>` : '';
+    const stores = (PAGE === 'local' && S.localTab === 'stores') || PAGE === 'store', meets = (PAGE === 'local' && S.localTab === 'meet') || PAGE === 'meetup';
     return `<div class="gnote">${L('와이어프레임 시안입니다 · 색은 아직 정하지 않았고 사진은 시안용이며, 모든 글·매장·이름은 가상 데이터입니다', 'Wireframe prototype · colors are not decided yet, photos are placeholders, and all posts, stores and names are sample data')}</div>
       <header class="gh w-only">
-        <button type="button" class="iconbtn gmenu" data-act="side" aria-expanded="${S.side}" aria-controls="side" aria-label="${L('왼쪽 메뉴 접기·펴기', 'Toggle the side menu')}">${ic('menu')}</button>
         <a class="logo" href="${href('home')}" aria-label="${L('디아크 홈', 'The Ark home')}"><i aria-hidden="true"></i>디아크</a>
         ${search}<span class="sp"></span>
         <button type="button" class="ghl keep" data-act="appview" aria-haspopup="dialog">${ic('phone')}${L('앱', 'App')}</button>
-        <a class="ghl" href="${href('biz')}">${L('가게 등록', 'List your store')}</a>
+        <button type="button" class="ghl${stores ? ' on' : ''}" data-act="stores">${L('매장·쿠폰', 'Stores & coupons')}</button>
+        <button type="button" class="ghl${meets ? ' on' : ''}" data-act="meets">${L('모임', 'Meetups')}</button>
+        <a class="ghl keep${PAGE === 'city' ? ' on' : ''}" href="${href('city')}" title="${L('도시·지역 바꾸기', 'Change city or area')}">${ic('pin')}${esc(P(area().name))}</a>
         <span class="seg sm" role="group" aria-label="${L('화면 언어', 'Display language')}"><button type="button" class="${S.lang === 'ko' ? 'on' : ''}" aria-pressed="${S.lang === 'ko'}" data-act="lang" data-v="ko">KO</button><button type="button" class="${S.lang === 'en' ? 'on' : ''}" aria-pressed="${S.lang === 'en'}" data-act="lang" data-v="en">EN</button></span>${mk('A01')}
-        <a class="ghl" href="${href('saved')}">${L('저장함', 'Saved')}</a>
-        <a class="ghl" href="${href('noti')}">${L('알림', 'Alerts')}<i class="dot"></i></a>
+        <a class="ghl${PAGE === 'saved' ? ' on' : ''}" href="${href('saved')}">${L('저장함', 'Saved')}</a>
+        <a class="ghl${PAGE === 'noti' ? ' on' : ''}" href="${href('noti')}">${L('알림', 'Alerts')}<i class="dot"></i></a>
         ${me ? `<a class="ghl me" href="${href('me')}">${avatar(me)}${esc(me.name)}</a><button type="button" class="pill" data-act="write">${L('글쓰기', 'Write')}</button>`
           : `<a class="pill" href="${href('login')}">${L('로그인/회원가입', 'Log in / Sign up')}</a>`}
       </header>`;
-  }
-  /* 왼쪽 세로 메뉴 (웹 배치) — 접으면 아이콘만 남는다 */
-  function gside() {
-    const item = (on, icon, label, attr, tag) => `<${tag || 'a'} class="si${on ? ' on' : ''}" ${attr} title="${label}"${on ? ' aria-current="page"' : ''}>${ic(icon)}<span>${label}</span></${tag || 'a'}>`;
-    const link = (name, icon, label, on) => item(on != null ? on : PAGE === name, icon, label, `href="${href(name)}"`);
-    const cat = (id, icon, label) => item(PAGE === 'home' && S.cat === id, icon, label, `type="button" data-act="scat" data-id="${id}"`, 'button');
-    const stores = (PAGE === 'local' && S.localTab === 'stores') || PAGE === 'store', meets = (PAGE === 'local' && S.localTab === 'meet') || PAGE === 'meetup';
-    return `<nav class="side w-only" id="side" aria-label="${L('주 메뉴', 'Main menu')}">
-        <a class="si area" href="${href('city')}" title="${L('도시·지역 바꾸기', 'Change city or area')}">${ic('pin')}<span><b>${esc(P(area().name))}</b><small>${esc(P(city().name))} · ${L('바꾸기', 'change')}</small></span></a>
-        <hr>
-        ${cat('all', 'home', L('홈', 'Home'))}${cat('q', 'ask', L('질문', 'Questions'))}${cat('food', 'bowl', L('맛집', 'Food'))}${cat('transport', 'bus', L('교통', 'Transit'))}${cat('life', 'life', L('생활', 'Daily life'))}${cat('shopping', 'bag', L('쇼핑', 'Shopping'))}
-        <hr>
-        ${link('local', 'shop', L('매장·쿠폰', 'Stores & coupons'), stores)}${item(meets, 'people', L('모임', 'Meetups'), 'type="button" data-act="meets"', 'button')}${link('search', 'search', L('검색', 'Search'))}
-        <hr>
-        ${link('saved', 'mark', L('저장함', 'Saved'))}${link('noti', 'bell', L('알림', 'Notifications'))}${link('me', 'user', L('내 정보', 'Me'))}
-        <hr>
-        ${link('biz', 'brief', L('사업자 센터', 'Business center'))}${link('admin', 'shield', L('운영자 검수', 'Moderation'))}${link('soon', 'clock', L('확장 예정 기능', 'Coming later'))}
-        <hr>
-        ${item(false, 'phone', L('앱', 'App'), 'type="button" data-act="appview" aria-haspopup="dialog"', 'button')}
-      </nav>`;
   }
   /* 웹 화면에서 「앱」을 누르면 뜨는 휴대폰 틀 — 지금 보던 페이지를 앱 배치로 보여 준다 */
   function openApp() {
@@ -612,7 +596,7 @@
     return `<footer class="gf w-only"><div class="gf-in">
         <div><h4>${L('서비스', 'Service')}</h4>${a('home', L('홈', 'Home'))}${a('search', L('검색', 'Search'))}${a('local', L('매장·모임', 'Stores & meetups'))}${a('city', L('도시·지역 선택', 'Cities & areas'))}</div>
         <div><h4>${L('내 계정', 'Account')}</h4>${a('login', L('가입·로그인', 'Sign up / Log in'))}${a('me', L('내 정보', 'Me'))}${a('saved', L('저장함', 'Saved'))}${a('noti', L('알림', 'Notifications'))}</div>
-        <div><h4>${L('사업자·운영', 'Business & moderation')}</h4>${a('biz', L('사업자 센터', 'Business center'))}${a('admin', L('운영자 검수', 'Moderation'))}${a('soon', L('확장 예정 기능', 'Coming later'))}</div>
+        <div><h4>${L('운영', 'Operations')}</h4>${a('biz', L('매장·광고 관리', 'Stores & ads admin'))}${a('admin', L('운영자 검수', 'Moderation'))}${a('soon', L('확장 예정 기능', 'Coming later'))}</div>
         <div><h4>${L('시안 안내', 'About this prototype')}</h4><a href="${ROOT}prototype/web.html" target="_top">${L('설계 메모와 함께 보기 · 웹', 'View with design notes · web')}</a><a href="${ROOT}prototype/app.html" target="_top">${L('설계 메모와 함께 보기 · 앱', 'View with design notes · app')}</a><button type="button" data-act="reset">${L('처음 상태로 되돌리기', 'Reset to the start')}</button></div>
       </div>
       <p class="gf-legal">${L('GLOBAL LOCAL 화면 시안 · 실제 서비스가 아닙니다. 모든 이름·매장·글·주소는 지어낸 가상 데이터이며, 입력한 내용은 이 브라우저 밖으로 전송되지 않습니다. 사진은 Unsplash의 무료 사진이며 시안용입니다.', 'GLOBAL LOCAL design prototype · not a live service. All names, stores, posts and addresses are made up, and nothing you type leaves this browser. Photos are free Unsplash photos used as placeholders.')}</p></footer>`;
@@ -636,11 +620,10 @@
     const act = document.activeElement, fid = act && act.id ? act.id : null, pos = fid && act.selectionStart != null ? act.selectionStart : null;
     const y = window.scrollY;
     document.body.classList.toggle('marks-on', EMBED && !APPVIEW && S.marks);
-    document.body.classList.toggle('side-min', !S.side);
     document.documentElement.lang = S.lang;
     document.title = (TITLES()[PAGE] || '') + ' — GLOBAL LOCAL';
     const screen = SC[PAGE] || SC.home;
-    document.getElementById('app').innerHTML = gheader() + `<div class="lay">${gside()}<div class="col"><main class="scr p-${PAGE}${entering ? ' enter' : ''}" id="scr">${screen(CUR)}</main>${gfooter()}</div></div>` + bnav() + sheet();
+    document.getElementById('app').innerHTML = gheader() + `<main class="scr p-${PAGE}${entering ? ' enter' : ''}" id="scr">${screen(CUR)}</main>` + gfooter() + bnav() + sheet();
     window.scrollTo(0, y);
     if (fid) { const f = document.getElementById(fid); if (f) { f.focus({ preventScroll: true }); if (pos != null && f.setSelectionRange && f.type !== 'email') { try { f.setSelectionRange(pos, pos); } catch (e) { /* 일부 입력 유형은 지원하지 않음 */ } } } }
     entering = false;
@@ -655,8 +638,6 @@
     S.flash = null; render(); save();
   }
 
-  const toFeed = down => { const f = down && document.getElementById('feedh'); if (f) f.scrollIntoView({ block: 'start' }); else window.scrollTo(0, 0); };
-
   /* ── 동작 ── */
   const A = {
     back, closeSheet() { S.sheet = null; },
@@ -666,8 +647,7 @@
     cat(el) { S.cat = el.dataset.id; },
     hcat(el) { S.cat = S.cat === el.dataset.id ? 'all' : el.dataset.id; setTimeout(() => { const f = document.getElementById('feedh'); if (f) f.scrollIntoView({ block: 'start' }); }, 0); },
     meets() { S.localTab = 'meet'; go('local'); },
-    side() { S.side = !S.side; },
-    scat(el) { S.cat = el.dataset.id; if (PAGE === 'home') setTimeout(toFeed, 0, S.cat !== 'all'); else { S.toFeed = S.cat !== 'all'; go('home'); } },
+    stores() { S.localTab = 'stores'; go('local'); },
     appview: openApp, appclose: closeApp,
     topic(el) { S.q = el.dataset.q; S.wide = true; go('search'); },
     search() { go('search'); },
@@ -725,7 +705,7 @@
     loginTest(el) {
       S.role = el.dataset.v || 'member';
       if (!el.dataset.stay) go('home', null, true);
-      toast({ member: L('회원 테스트 계정으로 들어왔어요', 'Logged in as the member test account'), biz: L('사업자 테스트 계정으로 들어왔어요', 'Logged in as the business test account'), admin: L('운영자 테스트 계정으로 들어왔어요', 'Logged in as the moderator test account') }[S.role]);
+      toast({ member: L('회원 테스트 계정으로 들어왔어요', 'Logged in as the member test account'), admin: L('운영자 테스트 계정으로 들어왔어요', 'Logged in as the operator test account') }[S.role]);
     },
     social(el) { logCall('A05', `${el.dataset.v} 로그인 요청`, 1, '회'); S.role = 'member'; go('home', null, true); toast(L(`${el.dataset.v} 창은 열지 않았어요 — 테스트 계정으로 들어왔습니다`, `No ${el.dataset.v} window was opened — test account used`)); },
     sms() { S.sel = 'A07'; toast(L('휴대폰 인증은 꺼져 있습니다', 'Phone verification is off')); },
@@ -733,7 +713,7 @@
     push() { S.push = !S.push; if (S.push) { logCall('A10', '푸시 발송', 1, '건'); toast(L('실제 푸시는 보내지 않습니다', 'No real push is sent')); } },
     ad() { if (!S.adClicked) { S.adClicked = true; S.biz.clicks++; } S.sel = 'A11'; go('store', { id: 's1' }); },
     coupon(el) { if (needLogin()) return; S.coupons[el.dataset.id] = { code: 'GL-' + Math.random().toString(36).slice(2, 6).toUpperCase() + '-' + (1000 + Math.floor(Math.random() * 9000)), used: false }; S.biz.issued++; S.sel = 'A11'; toast(L('쿠폰을 받았어요', 'Coupon added')); },
-    redeem(el) { S.coupons[el.dataset.id].used = true; S.biz.redeemed++; S.sel = 'A11'; toast(L('사용 처리했어요 — 사업자 센터의 숫자가 바뀝니다', 'Marked as used — business figures updated')); },
+    redeem(el) { S.coupons[el.dataset.id].used = true; S.biz.redeemed++; S.sel = 'A11'; toast(L('사용 처리했어요 — 매장·광고 관리의 숫자가 바뀝니다', 'Marked as used — ad figures updated')); },
     pay() { logCall('A12', '결제 승인 요청', 1, '건'); toast(L('결제는 연결하지 않았어요. 돈은 오가지 않습니다', 'Payments are not connected. No money moves')); },
     chat() { logCall('A09', '채팅 연결', 1, '회'); toast(L('채팅은 아직 없어요. 지금은 댓글로 대신합니다', 'No chat yet. Comments stand in for now')); },
     join(el) { const m = DB.meetups.find(x => x.id === el.dataset.id); if (needLogin()) return; if (S.joined.has(m.id)) { S.joined.delete(m.id); m.n--; } else if (m.n < m.cap) { S.joined.add(m.id); m.n++; toast(L('참가 신청했어요', 'You are in')); } },
@@ -745,6 +725,7 @@
       S.audit.unshift(`${{ hidden: '숨김', dismissed: '문제없음', open: '복구' }[v]} · ${r.reason} · ${r.id} · 운영자`);
     },
     reset() { HALT = true; try { sessionStorage.removeItem(KEY); } catch (e) { /* 저장소 없음 */ } location.replace(href('home')); },
+    adminNew(el) { toast(L(`${el.dataset.v} 양식은 아직 만들지 않았어요 — 관리자 화면 설계 때 만듭니다`, `The form for “${el.dataset.v}” is not built yet`)); },
     /* 프로토타입 뷰어가 보내는 조작 */
     role(el) { S.role = el.dataset.v; S.sheet = null; },
     marks(el) { S.marks = el.dataset.v != null ? el.dataset.v === '1' : !S.marks; },
@@ -789,8 +770,6 @@
   /* ── 시작 ── */
   const flash = S.flash; S.flash = null;
   if (PAGE === 'home') S.biz.imp++;
-  const jump = PAGE === 'home' && S.toFeed; S.toFeed = false;
   render(); save();
-  if (jump) toFeed(true);
   if (flash) showToast(flash);
 })();
