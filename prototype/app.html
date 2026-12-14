@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>GLOBAL LOCAL 프로토타입 — 앱 화면과 설계 메모</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/viewer.css">
+</head>
+<body class="marks-on" data-mode="app">
+<div class="desk">
+  <aside class="rail" id="rail" aria-label="조작판"></aside>
+  <main class="stage v-screen" id="stage">
+    <div class="live m-app" id="live">
+      <div class="addr" id="addr"></div>
+      <div class="phone"><div class="stat"><span>9:41</span><span class="fake">가상 데이터</span></div>
+        <div id="bview" style="display:contents"><iframe id="frame" src="../index.html" title="실제 화면 (앱)"></iframe></div></div>
+    </div>
+    <div id="paper" hidden></div>
+  </main>
+  <aside class="insp" id="insp" aria-label="설계 메모"></aside>
+</div>
+<noscript>이 화면은 자바스크립트가 켜져 있어야 동작합니다.</noscript>
+<script src="../assets/js/data/design.js"></script>
+<script src="assets/viewer.js"></script>
+</body>
+</html>

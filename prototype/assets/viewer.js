@@ -1,25 +1,42 @@
-/* GLOBAL LOCAL 클릭형 껍데기 — 바깥 패널(조작판·설계 메모)과 개발 단계·비용 화면 */
+/* GLOBAL LOCAL 프로토타입 뷰어 — 실제 화면(../index.html)을 틀 안에 띄우고 옆에 설계 메모를 붙인다.
+   web.html은 브라우저 창 틀, app.html은 휴대폰 틀. 실제 화면과는 창 사이 메시지로만 주고받는다. */
 (function () {
   'use strict';
-  const GL = window.GL, S = GL.S, esc = GL.esc;
+  const GL = window.GL;
+  const MODE = document.body.dataset.mode === 'app' ? 'app' : 'web';
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  GL.esc = esc;
+  /* view·stepSel·calc는 뷰어가 직접 갖고, 나머지는 틀 안의 실제 화면이 알려 준 값을 받아 적는다 */
+  const S = GL.S = { view: 'screen', stepSel: '00', calc: Object.assign({}, GL.CALC0),
+    page: 'home', role: 'member', lang: 'ko', marks: true, sel: null, log: [], usage: {}, city: 'seoul', area: 'yeonnam', live: false };
+  const svg = d => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+  const IC_X = svg('<path d="M6 6l12 12M18 6 6 18"/>'), IC_LOCK = svg('<rect x="5.5" y="10.5" width="13" height="9.5" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>');
+  const mk = id => `<button type="button" class="mk k-${GL.cost(id).kind}${S.sel === id ? ' on' : ''}" data-act="cost" data-id="${id}" title="${esc(GL.cost(id).name)}">${id}</button>`;
   const KIND = { ext: '외부 API · 비용 발생 가능', opt: '선택에 따라 비용', in: '내부 기능 · 외부 API 없음' };
   const chip = id => { const c = GL.cost(id); return `<button type="button" class="cchip k-${c.kind}${S.sel === id ? ' on' : ''}" data-act="cost" data-id="${id}"><b>${id}</b>${esc(c.name)}</button>`; };
   const stepBtns = s => s.split('/').map(x => x.trim()).map(x => `<button type="button" class="slink" data-act="step" data-id="${x}">STEP ${x}</button>`).join(' ');
 
   /* ── 왼쪽 조작판 ── */
   GL.renderRail = () => {
-    const cur = S.stack[S.stack.length - 1].name;
-    const views = [['app', '서비스 화면'], ['steps', '개발 단계'], ['calc', '비용·수익']];
+    const cur = S.page, screen = S.view === 'screen';
     const roles = [['guest', '게스트'], ['member', '회원'], ['biz', '사업자'], ['admin', '운영자']];
     const jumps = [
-      ['MVP', [['city', '도시·지역 선택'], ['login', '가입·로그인'], ['home', '홈 피드'], ['post', '질문 상세·번역', 'p2'], ['write', '글쓰기'], ['search', '검색'], ['saved', '저장함'], ['me', '내 정보'], ['noti', '알림']]],
+      ['MVP', [['city', '도시·지역 선택'], ['login', '가입·로그인'], ['home', '홈'], ['post', '질문 상세·번역', 'p2'], ['write', '글쓰기'], ['search', '검색'], ['saved', '저장함'], ['me', '내 정보'], ['noti', '알림']]],
       ['확장 맛보기', [['local', '매장·모임'], ['store', '매장·쿠폰', 's1'], ['meetup', '모임 상세', 'm1'], ['biz', '사업자 센터', '', 'biz'], ['soon', '확장 예정']]],
       ['운영', [['admin', '운영자 검수', '', 'admin']]]
     ];
+    const frameTab = (m, label, file) => MODE === m
+      ? `<button type="button" role="tab" aria-selected="${screen}" class="${screen ? 'on' : ''}" data-act="view" data-v="screen">${label}</button>`
+      : `<a href="${file}">${label}</a>`;
     document.getElementById('rail').innerHTML = `
-      <div class="brand"><span class="wm">Global<br>Local</span><span class="tagline">국경 없는 동네<br><em>껍데기 v0</em></span></div>
-      <div class="vtabs" role="tablist" aria-label="보기">${views.map(([v, l]) => `<button type="button" role="tab" aria-selected="${S.view === v}" class="${S.view === v ? 'on' : ''}" data-act="view" data-v="${v}">${l}</button>`).join('')}</div>
-      ${S.view === 'app' ? `
+      <div class="brand"><span class="wm">Global<br>Local</span><span class="tagline">국경 없는 동네<br><em>프로토타입 · ${MODE === 'web' ? '웹' : '앱'}</em></span></div>
+      <div class="vtabs" role="tablist" aria-label="보기">
+        <div class="vsplit">${frameTab('web', '웹 화면', 'web.html')}${frameTab('app', '앱 화면', 'app.html')}</div>
+        <button type="button" role="tab" aria-selected="${S.view === 'steps'}" class="${S.view === 'steps' ? 'on' : ''}" data-act="view" data-v="steps">개발 단계</button>
+        <button type="button" role="tab" aria-selected="${S.view === 'calc'}" class="${S.view === 'calc' ? 'on' : ''}" data-act="view" data-v="calc">비용·수익</button>
+      </div>
+      <a class="rlink" href="../index.html" target="_blank" rel="noopener">실제 화면만 새 창으로 열기 ↗</a>
+      ${screen ? `
       <div class="rgroup"><span class="rlabel">보는 사람</span>
         <div class="pills">${roles.map(([v, l]) => `<button type="button" class="${S.role === v ? 'on' : ''}" aria-pressed="${S.role === v}" data-act="role" data-v="${v}">${l}</button>`).join('')}</div></div>
       <div class="rgroup"><span class="rlabel">화면 언어</span>
@@ -32,7 +49,8 @@
         </ul></div>
       <div class="rgroup jumps"><span class="rlabel">화면 바로가기</span>
         ${jumps.map(([g, list]) => `<div class="jg"><span>${g}</span>${list.map(([to, l, id, role]) => `<button type="button" class="jlink${cur === to ? ' on' : ''}" data-act="jump" data-to="${to}"${id ? ` data-id="${id}"` : ''}${role ? ` data-role="${role}"` : ''}>${l}</button>`).join('')}</div>`).join('')}
-      </div>` : `<p class="rnote">${S.view === 'steps' ? '단계를 누르면 하는 일과 그 단계에서 걸리는 API·비용 항목이 나옵니다.' : '슬라이더를 움직이면 숫자가 바로 바뀝니다. 모든 값은 가설입니다.'}</p>`}
+      </div>
+      <button type="button" class="rlink" data-act="reset">처음 상태로 되돌리기</button>` : `<p class="rnote">${S.view === 'steps' ? '단계를 누르면 하는 일과 그 단계에서 걸리는 API·비용 항목이 나옵니다.' : '슬라이더를 움직이면 숫자가 바로 바뀝니다. 모든 값은 가설입니다.'}</p>`}
       <div class="rfoot">가상 데이터 · 설치 없음<br>외부 요청 0건</div>`;
   };
 
@@ -42,7 +60,7 @@
     const fresh = lastSel !== c.id;
     const row = (k, v) => (v ? `<dt>${k}</dt><dd>${v}</dd>` : '');
     return `<section class="ccard k-${c.kind}${fresh ? " pop" : ""}">
-      <div class="cc-top"><span class="cid">${c.id}</span><span class="cstat">${esc(c.status)}</span><span class="sp"></span><button type="button" class="xbtn" data-act="cost" data-id="" aria-label="닫기">${GL.ic('x')}</button></div>
+      <div class="cc-top"><span class="cid">${c.id}</span><span class="cstat">${esc(c.status)}</span><span class="sp"></span><button type="button" class="xbtn" data-act="cost" data-id="" aria-label="닫기">${IC_X}</button></div>
       <h3>${esc(c.name)}</h3>
       <p class="ckind">${KIND[c.kind]}</p>
       <dl>
@@ -55,7 +73,7 @@
         ${row('파일럿 기준 <i>제안</i>', esc(c.pilot))}
       </dl>
       <div class="ctags">${c.tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>
-      <p class="demo"><b>이 껍데기에서</b>${esc(c.demo)}</p>
+      <p class="demo"><b>이 시안에서</b>${esc(c.demo)}</p>
       ${c.note ? `<p class="note">${esc(c.note)}</p>` : ''}
     </section>`;
   }
@@ -64,8 +82,8 @@
     const c = S.sel ? GL.cost(S.sel) : null;
     let ctx = '';
     const selNow = c ? c.id : null;
-    if (S.view === 'app') {
-      const m = GL.SCREENS[S.stack[S.stack.length - 1].name];
+    if (S.view === 'screen') {
+      const m = GL.SCREENS[S.page] || GL.SCREENS.home;
       ctx = `<div class="ihead"><span class="eyebrow">설계 메모 · 지금 화면</span><h2>${esc(m.title)}</h2><p>${m.group} · ${stepBtns(m.step)}</p></div>
         ${c ? costCard(c) : `<p class="ihint">화면의 <span class="mk k-ext">A02</span> 같은 표식을 누르면, 그 기능에 어떤 외부 API와 비용이 걸리는지 여기에 나옵니다.</p>`}
         <section class="isec"><h4>이 화면의 API·비용 지점</h4>${m.costs.length ? `<div class="chipset">${m.costs.map(chip).join('')}</div>` : `<p class="nil">없음 — 자체 서버 기능만으로 동작합니다.</p>`}</section>
@@ -80,8 +98,8 @@
     const log = `<section class="isec log"><h4>가짜 호출 기록${used.length ? `<button type="button" class="slink" data-act="clearLog">지우기</button>` : ''}</h4>
         <p class="zero">실제 외부 호출 <b>0건</b></p>
         ${used.length ? `<p class="nil">아래는 연동돼 있었다면 발생했을 사용량입니다.</p>
-          <table class="tot"><tbody>${used.map(id => { const u = S.usage[id]; return `<tr><td><button type="button" class="mk k-${GL.cost(id).kind}" data-act="cost" data-id="${id}">${id}</button></td><td>${esc(GL.cost(id).name)}</td><td class="num">${u.calls}회</td><td class="num">${fmt(u.n)}${u.unit}</td></tr>`; }).join('')}</tbody></table>
-          <ol class="ent">${S.log.slice(0, 8).map(e => `<li><span>${e.id}</span>${esc(e.what)}<b>${fmt(e.n)}${e.unit}</b></li>`).join('')}</ol>`
+          <table class="tot"><tbody>${used.map(id => { const u = S.usage[id]; return `<tr><td><button type="button" class="mk k-${GL.cost(id).kind}" data-act="cost" data-id="${id}">${id}</button></td><td>${esc(GL.cost(id).name)}</td><td class="num">${u.calls}회</td><td class="num">${fmt(u.n)}${esc(u.unit)}</td></tr>`; }).join('')}</tbody></table>
+          <ol class="ent">${S.log.slice(0, 8).map(e => `<li><span>${e.id}</span>${esc(e.what)}<b>${fmt(e.n)}${esc(e.unit)}</b></li>`).join('')}</ol>`
           : `<p class="nil">번역 보기, 소셜 로그인, 지도 같은 기능을 눌러 보면 여기에 쌓입니다.</p>`}
       </section>`;
     document.getElementById('insp').innerHTML = ctx + log;
@@ -208,4 +226,72 @@
     const ch = c.items * c.chars * c.langs * (1 - c.cache / 100);
     set('v-ch', Math.round(ch).toLocaleString('ko-KR') + '자'); set('v-tc', won(ch / 1e6 * c.price)); set('v-cap', Math.round(ch / 30 * 1.5).toLocaleString('ko-KR') + '자');
   };
+
+  /* ── 가운데 틀과 실제 화면 사이의 연결 ── */
+  const $ = id => document.getElementById(id);
+  const frame = $('frame'), live = $('live'), paper = $('paper'), stage = $('stage'), view = $('bview');
+  const PATHS = { home: '', post: '/posts/…', write: '/write', search: '/search', saved: '/me/saved', city: '/cities', login: '/login', me: '/me', noti: '/me/notifications', local: '/places', store: '/places/…', meetup: '/meetups/…', biz: '/business', admin: '/admin', soon: '/coming-soon' };
+  const ORIGIN = /^https?:$/.test(location.protocol) ? location.origin : '*';
+  const send = (act, data) => { try { frame.contentWindow.postMessage({ gl: 1, type: 'cmd', act, data: data || {} }, ORIGIN); } catch (e) { /* 틀이 아직 안 떴으면 넘어간다 */ } };
+
+  /* 웹 틀: 안쪽을 1280px 폭으로 그린 뒤 틀 너비에 맞게 줄인다 */
+  function fit() {
+    if (MODE !== 'web' || live.hidden) return;
+    const W = 1280, w = view.clientWidth, h = view.clientHeight, k = Math.min(1, w / W);
+    frame.style.width = (w / k) + 'px'; frame.style.height = (h / k) + 'px';
+    frame.style.transform = k < 1 ? `scale(${k})` : 'none';
+    const z = $('zoom'); if (z) z.textContent = k < 1 ? `${Math.round(k * 100)}% 축소` : '100%';
+  }
+
+  function render() {
+    const screen = S.view === 'screen';
+    document.body.classList.toggle('marks-on', S.marks);
+    GL.renderRail(); GL.renderInsp();
+    live.hidden = !screen; paper.hidden = screen;
+    stage.className = 'stage v-' + S.view;
+    if (!screen) { paper.innerHTML = S.view === 'steps' ? GL.renderSteps() : GL.renderCalc(); if (S.view === 'calc') GL.calcUpdate(); }
+    $('addr').innerHTML = `<span class="lk">${IC_LOCK}</span><span class="url">localhost:3000/<b>${S.lang}</b>/${esc(S.city)}/${esc(S.area)}${PATHS[S.page] || ''}</span>${S.live ? '' : '<span class="wait">화면을 불러오는 중…</span>'}${mk('A15')}${mk('A16')}${mk('A14')}`;
+    fit();
+  }
+
+  const A = {
+    view(el) { S.view = el.dataset.v; },
+    step(el) { S.stepSel = el.dataset.id; S.view = 'steps'; },
+    calcReset() { S.calc = Object.assign({}, GL.CALC0); },
+    cost(el) { S.sel = el.dataset.id || null; send('cost', { id: S.sel || '' }); },
+    role(el) { S.role = el.dataset.v; send('role', { v: S.role }); },
+    lang(el) { S.lang = el.dataset.v; send('lang', { v: S.lang }); },
+    marks() { S.marks = !S.marks; send('marks', { v: S.marks ? '1' : '0' }); },
+    jump(el) { const d = el.dataset; S.view = 'screen'; send('jump', { to: d.to, id: d.id || '', role: d.role || '' }); },
+    clearLog() { S.log = []; S.usage = {}; send('clearLog'); },
+    reset() { send('reset'); }
+  };
+  document.addEventListener('click', e => {
+    const el = e.target.closest('[data-act]'); if (!el || el.disabled) return;
+    const fn = A[el.dataset.act]; if (!fn) return;
+    fn(el); render();
+  });
+  document.addEventListener('input', e => {
+    const b = e.target.dataset.bind; if (!b || !b.startsWith('calc.')) return;
+    S.calc[b.slice(5)] = +e.target.value; GL.calcUpdate();
+  });
+  /* 틀 안의 실제 화면이 지금 상태를 알려 올 때 */
+  window.addEventListener('message', e => {
+    const d = e.data;
+    if (e.source !== frame.contentWindow || !d || d.gl !== 1 || d.type !== 'state') return;
+    /* 받은 값은 아는 형태만 골라서 적는다 */
+    const known = id => !!GL.cost(id), str = v => String(v == null ? '' : v).slice(0, 80), num = v => (Number.isFinite(+v) ? +v : 0);
+    S.page = GL.SCREENS[d.page] ? d.page : 'home';
+    S.role = ['guest', 'member', 'biz', 'admin'].includes(d.role) ? d.role : 'member';
+    S.lang = d.lang === 'en' ? 'en' : 'ko';
+    S.marks = d.marks !== false;
+    S.sel = known(d.sel) ? d.sel : null;
+    S.city = str(d.city).replace(/[^a-z0-9-]/gi, ''); S.area = str(d.area).replace(/[^a-z0-9-]/gi, '');
+    S.log = (Array.isArray(d.log) ? d.log : []).filter(x => x && known(x.id)).slice(0, 30).map(x => ({ id: x.id, what: str(x.what), n: num(x.n), unit: str(x.unit) }));
+    S.usage = {};
+    Object.keys(d.usage && typeof d.usage === 'object' ? d.usage : {}).filter(known).forEach(id => { const u = d.usage[id] || {}; S.usage[id] = { n: num(u.n), unit: str(u.unit), calls: num(u.calls) }; });
+    S.live = true; render();
+  });
+  window.addEventListener('resize', fit);
+  render();
 })();
