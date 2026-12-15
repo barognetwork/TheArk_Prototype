@@ -555,19 +555,17 @@
 
   function gheader() {
     const me = meId() ? user(meId()) : null;
-    const search = PAGE !== 'search' ? `<form class="gsearch" data-form="search" role="search"><label class="vh" for="gq">${L('검색어', 'Search')}</label><input id="gq" type="search" data-bind="q" value="${esc(S.q)}" placeholder="${L('동네 글, 매장, 모임 검색', 'Search posts, stores, meetups')}" autocomplete="off"><button type="submit" aria-label="${L('검색', 'Search')}">${ic('search')}</button></form>` : '';
     const stores = (PAGE === 'local' && S.localTab === 'stores') || PAGE === 'store', meets = (PAGE === 'local' && S.localTab === 'meet') || PAGE === 'meetup';
     return `<div class="gnote">${L('와이어프레임 시안입니다 · 색은 아직 정하지 않았고 사진은 시안용이며, 모든 글·매장·이름은 가상 데이터입니다', 'Wireframe prototype · colors are not decided yet, photos are placeholders, and all posts, stores and names are sample data')}</div>
       <header class="gh w-only">
         <a class="logo" href="${href('home')}" aria-label="${L('디아크 홈', 'The Ark home')}"><i aria-hidden="true"></i>디아크</a>
-        ${search}<span class="sp"></span>
+        <span class="sp"></span>
         <button type="button" class="ghl keep" data-act="appview" aria-haspopup="dialog">${ic('phone')}${L('앱', 'App')}</button>
         <button type="button" class="ghl${stores ? ' on' : ''}" data-act="stores">${L('매장·쿠폰', 'Stores & coupons')}</button>
         <button type="button" class="ghl${meets ? ' on' : ''}" data-act="meets">${L('모임', 'Meetups')}</button>
         <a class="ghl keep${PAGE === 'city' ? ' on' : ''}" href="${href('city')}" title="${L('도시·지역 바꾸기', 'Change city or area')}">${ic('pin')}${esc(P(area().name))}</a>
         <span class="seg sm" role="group" aria-label="${L('화면 언어', 'Display language')}"><button type="button" class="${S.lang === 'ko' ? 'on' : ''}" aria-pressed="${S.lang === 'ko'}" data-act="lang" data-v="ko">KO</button><button type="button" class="${S.lang === 'en' ? 'on' : ''}" aria-pressed="${S.lang === 'en'}" data-act="lang" data-v="en">EN</button></span>${mk('A01')}
-        <a class="ghl${PAGE === 'saved' ? ' on' : ''}" href="${href('saved')}">${L('저장함', 'Saved')}</a>
-        <a class="ghl${PAGE === 'noti' ? ' on' : ''}" href="${href('noti')}">${L('알림', 'Alerts')}<i class="dot"></i></a>
+        <a class="iconbtn${PAGE === 'noti' ? ' on' : ''}" href="${href('noti')}" aria-label="${L('알림', 'Notifications')}" title="${L('알림', 'Notifications')}">${ic('bell')}<i class="dot"></i></a>
         ${me ? `<a class="ghl me" href="${href('me')}">${avatar(me)}${esc(me.name)}</a><button type="button" class="pill" data-act="write">${L('글쓰기', 'Write')}</button>`
           : `<a class="pill" href="${href('login')}">${L('로그인/회원가입', 'Log in / Sign up')}</a>`}
       </header>`;
