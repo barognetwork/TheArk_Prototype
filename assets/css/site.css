@@ -289,8 +289,8 @@ a.btn.wide { display: flex; }
 @media (min-width: 900px) {
   .m-only { display: none !important; }
   body { font-size: 15px; }
-  /* 머리말: 로고 · 검색 · 오른쪽 메뉴 한 줄 */
-  .gh { position: sticky; top: 0; z-index: 20; min-height: 62px; display: flex; align-items: center; gap: 4px; padding: 0 24px; background: #ffffff; border-bottom: 1px solid var(--rule); }
+  /* 머리말: 로고 · 검색 · 오른쪽 메뉴 한 줄. 내용은 본문과 같은 폭(--wrap) 안에 둔다 */
+  .gh { position: sticky; top: 0; z-index: 20; min-height: 62px; display: flex; align-items: center; gap: 4px; padding: 0 max(24px, calc((100% - var(--wrap)) / 2 + 24px)); background: #ffffff; border-bottom: 1px solid var(--rule); }
   .logo { display: inline-flex; align-items: center; gap: 9px; font-size: 21px; font-weight: 800; letter-spacing: -.03em; margin-right: 16px; white-space: nowrap; }
   .logo i { width: 15px; height: 15px; border-radius: 50%; background: var(--persim); box-shadow: 9px 0 0 var(--green); margin-right: 9px; }
   .gsearch { flex: 1; max-width: 300px; display: flex; align-items: center; padding: 2px 2px 2px 12px; border: 1px solid #c8c8c8; border-radius: var(--r-sm); }
