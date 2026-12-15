@@ -27,12 +27,13 @@
 
   /* ── 페이지를 옮겨도 이어지도록 탭 안에 저장 ── */
   const KEY = 'gl.state.v1', SETS = ['saved', 'trCache', 'ai', 'blocked', 'joined'];
+  let guidePoint = null;
   function save(nextSelection = null) {
     try {
       const o = Object.assign({}, S); SETS.forEach(k => { o[k] = Array.from(S[k]); }); delete o.pending; delete o.sheet;
       // 이전 화면에서 열었던 비용 설명은 다음 화면의 첫 안내를 가리지 않게 한다.
       o.sel = nextSelection;
-      sessionStorage.setItem(KEY, JSON.stringify({ S: o, DB: { users: DB.users, posts: DB.posts, meetups: DB.meetups, reports: DB.reports } }));
+      sessionStorage.setItem(KEY, JSON.stringify({ S: o, point: nextSelection ? guidePoint : null, DB: { users: DB.users, posts: DB.posts, meetups: DB.meetups, reports: DB.reports } }));
     } catch (e) { /* 저장소를 쓸 수 없으면 이 페이지 안에서만 유지 */ }
   }
   function load() {
@@ -40,6 +41,7 @@
       const raw = sessionStorage.getItem(KEY); if (!raw) return;
       const o = JSON.parse(raw); SETS.forEach(k => { o.S[k] = new Set(o.S[k]); });
       Object.assign(S, o.S); Object.assign(DB, o.DB); S.pending = new Set(); S.sheet = null;
+      guidePoint = o.point || null;
       if (!['guest', 'member', 'admin'].includes(S.role)) S.role = 'member';
     } catch (e) { /* 읽지 못하면 처음 상태로 시작 */ }
   }
@@ -261,9 +263,9 @@
       </div>
       ${sec(L('지금 동네 소식', 'Happening now'))}
       <div class="hscroll promos">
-        <article class="promo" data-act="write" tabindex="0" role="link"><span><small>${L('어떤 언어로 써도 됩니다', 'Write in any language')}</small><b>${L('궁금한 것을 동네에 물어보세요', 'Ask anything about the area')}</b><i>${L('질문하기', 'Ask now')}</i></span>${ic('ask')}</article>
-        <article class="promo" data-act="ad" tabindex="0" role="link"><span><small><em class="adtag">${L('광고', 'Ad')}</em> ${esc(P(s1.name))}${mk('A11')}</small><b>${esc(P(s1.coupon))}</b><i>${L('쿠폰 받기', 'Get coupon')}</i></span>${ic('ticket')}</article>
-        <article class="promo" data-act="go" data-to="meetup" data-id="${m1.id}" tabindex="0" role="link"><span><small>${esc(P(m1.when))}</small><b>${esc(P(m1.title))}</b><i>${L('모임 보기', 'See meetup')}</i></span>${ic('people')}</article>
+        <article class="promo main" data-act="write" tabindex="0" role="link"><span><small>${L('어떤 언어로 써도 됩니다', 'Write in any language')}</small><b>${L('궁금한 것을 동네에 물어보세요', 'Ask anything about the area')}</b><i>${L('질문하기', 'Ask now')}</i></span>${ic('ask')}</article>
+        <article class="promo pic" data-act="ad" tabindex="0" role="link"><span><small><em class="adtag">${L('광고', 'Ad')}</em> ${esc(P(s1.name))}${mk('A11')}</small><b>${esc(P(s1.coupon))}</b><i>${L('쿠폰 받기', 'Get coupon')}</i></span><figure class="pthumb">${photo(360, 360, 'store:' + s1.id)}</figure></article>
+        <article class="promo pic" data-act="go" data-to="meetup" data-id="${m1.id}" tabindex="0" role="link"><span><small>${esc(P(m1.when))} · ${L(`${m1.n}/${m1.cap}명 참여`, `${m1.n}/${m1.cap} joined`)}</small><b>${esc(P(m1.title))}</b><i>${L('모임 보기', 'See meetup')}</i></span><figure class="pthumb">${photo(360, 360, 'meetup:' + m1.id, 'cat:meet')}</figure></article>
       </div>
       ${sec(L('동네 둘러보기', 'Browse areas'), esc(P(city().name)), `<a class="seeall" href="${href('city')}">${L('더 보기', 'More')}</a>`)}
       <div class="hscroll areas">${areas}</div>
@@ -289,7 +291,7 @@
         <div class="feat"><i>${ic('chat')}</i><h3>${L('아는 만큼 답하기', 'Answer what you know')}</h3><p>${L('살면서 알게 된 동네 이야기를 나눠 주세요. 질문한 사람이 도움이 된 답변을 채택합니다.', 'Share what you have learned living here. Askers mark the answer that helped.')}</p><button type="button" class="ghost" data-act="hcat" data-id="q">${L('질문 둘러보기', 'Browse questions')}</button></div>
         <div class="feat"><i>${ic('ticket')}</i><h3>${L('동네 혜택 받기', 'Get local deals')}</h3><p>${L('매장 소개와 쿠폰을 내 언어로 볼 수 있습니다. 실제 결제는 연결돼 있지 않습니다.', 'See stores and coupons in your language. No real payments are connected.')}</p><button type="button" class="ghost" data-act="stores">${L('매장·쿠폰 보기', 'See stores & coupons')}</button></div>
       </div>
-      <div class="w-only">${sec(L('GLOBAL LOCAL은 이렇게 운영합니다', 'How GLOBAL LOCAL works'))}</div>
+      <div class="w-only">${sec(L('디아크는 이렇게 운영합니다', 'How The Ark works'))}</div>
       <div class="whys w-only">
         <div class="why"><i>${ic('globe')}</i><h3>${L('원문은 그대로', 'Originals stay intact')}</h3><p>${L('번역은 덧붙여 보여 줄 뿐, 쓴 글을 바꾸지 않습니다.', 'Translation is an overlay. Your text is never changed.')}</p></div>
         <div class="why"><i>${ic('pin')}</i><h3>${L('동네 단위로', 'Neighborhood by neighborhood')}</h3><p>${L('고른 지역의 글과 매장, 모임만 모아 보여 줍니다.', 'You see posts, stores and meetups for the area you pick.')}</p></div>
@@ -602,7 +604,7 @@
         <div><h4>${L('운영', 'Operations')}</h4>${a('biz', L('매장·광고 관리', 'Stores & ads admin'))}${a('admin', L('운영자 검수', 'Moderation'))}${a('soon', L('확장 예정 기능', 'Coming later'))}</div>
         <div><h4>${L('시안 안내', 'About this prototype')}</h4><a href="${ROOT}prototype/web.html" target="_top">${L('설계 메모와 함께 보기 · 웹', 'View with design notes · web')}</a><a href="${ROOT}prototype/app.html" target="_top">${L('설계 메모와 함께 보기 · 앱', 'View with design notes · app')}</a><button type="button" data-act="reset">${L('처음 상태로 되돌리기', 'Reset to the start')}</button></div>
       </div>
-      <p class="gf-legal">${L('GLOBAL LOCAL 화면 시안 · 실제 서비스가 아닙니다. 모든 이름·매장·글·주소는 지어낸 가상 데이터이며, 입력한 내용은 이 브라우저 밖으로 전송되지 않습니다. 사진은 Unsplash의 무료 사진이며 시안용입니다.', 'GLOBAL LOCAL design prototype · not a live service. All names, stores, posts and addresses are made up, and nothing you type leaves this browser. Photos are free Unsplash photos used as placeholders.')}</p></footer>`;
+      <p class="gf-legal">${L('디아크 화면 시안 · 실제 서비스가 아닙니다. 모든 이름·매장·글·주소는 지어낸 가상 데이터이며, 입력한 내용은 이 브라우저 밖으로 전송되지 않습니다. 사진은 Unsplash의 무료 사진이며 시안용입니다.', 'GLOBAL LOCAL design prototype · not a live service. All names, stores, posts and addresses are made up, and nothing you type leaves this browser. Photos are free Unsplash photos used as placeholders.')}</p></footer>`;
   }
   function bnav() {
     const tabs = [['home', 'home', L('홈', 'Home')], ['search', 'search', L('검색', 'Search')], ['write', 'plus', L('글쓰기', 'Write')], ['local', 'shop', L('동네', 'Around')], ['me', 'user', L('내 정보', 'Me')]];
@@ -616,7 +618,8 @@
   function report() {
     const action = guideAction;
     guideAction = null;
-    if (action) chat?.show(action, explicitGuide);
+    if (action) chat?.show(action, explicitGuide, guidePoint);
+    guidePoint = null;
     explicitGuide = false;
     if (!EMBED || APPVIEW) return;
     try { window.parent.postMessage({ gl: 1, type: 'state', page: PAGE, action, role: S.role, lang: S.lang, marks: webGuide ? !!S.webMarks : S.marks, sel: S.sel, log: S.log, usage: S.usage, city: S.city, area: S.area }, ORIGIN); } catch (e) { /* 뷰어가 없으면 넘어간다 */ }
@@ -628,7 +631,7 @@
     const y = window.scrollY;
     document.body.classList.toggle('marks-on', EMBED && !APPVIEW && (webGuide ? S.webMarks : S.marks));
     document.documentElement.lang = S.lang;
-    document.title = (TITLES()[PAGE] || '') + ' — GLOBAL LOCAL';
+    document.title = (TITLES()[PAGE] || '') + ' — 디아크';
     const screen = SC[PAGE] || SC.home;
     document.getElementById('app').innerHTML = gheader() + `<main class="scr p-${PAGE}${entering ? ' enter' : ''}" id="scr">${screen(CUR)}</main>` + gfooter() + bnav() + sheet();
     window.scrollTo(0, y);
@@ -750,7 +753,7 @@
   };
 
   document.addEventListener('error', e => { if (e.target instanceof HTMLImageElement && e.target.classList.contains('ph')) e.target.remove(); }, true);
-  // 페이지를 옮기는 동작은 안내 키만 넘겨 도착 화면에서 한 번 표시한다.
+  // 페이지 이동 시 안내 키와 클릭 위치를 도착 화면에서 한 번만 사용한다.
   const guideActions = {
     save: 'save', answer: 'answer', accept: 'answer', report: 'review', sendReport: 'review',
     mod: 'review', join: 'join', adminNew: 'register', wide: 'search', hcat: 'feed',
@@ -768,6 +771,8 @@
   let guideAction = S.sel;
   let explicitGuide = false;
   document.addEventListener('click', e => {
+    const trigger = e.target.closest('#app [data-act], #app a[href], #app button[type=submit]');
+    if (chat && trigger) guidePoint = chat.pointFor(e, trigger);
     const link = e.target.closest('#app a[href]');
     if (chat && link && !e.ctrlKey && !e.metaKey && !e.shiftKey && !link.target) {
       const target = Object.keys(pageGuides).find(name => link.getAttribute('href') === href(name));
