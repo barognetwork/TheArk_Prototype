@@ -1,5 +1,5 @@
 /* GLOBAL LOCAL 시안 — 실제 화면 (웹·앱 공용)
-   서버·DB·외부 호출 없음. 상태는 이 브라우저 탭 안(sessionStorage)에만 남는다.
+   서비스 서버·DB 없이 시안용 사진만 외부에서 불러온다. 상태는 이 브라우저 탭 안(sessionStorage)에만 남는다.
    화면 폭이 넓으면 웹 배치, 좁으면 앱 배치로 보인다. */
 (function () {
   'use strict';
@@ -27,9 +27,11 @@
 
   /* ── 페이지를 옮겨도 이어지도록 탭 안에 저장 ── */
   const KEY = 'gl.state.v1', SETS = ['saved', 'trCache', 'ai', 'blocked', 'joined'];
-  function save() {
+  function save(nextSelection = null) {
     try {
       const o = Object.assign({}, S); SETS.forEach(k => { o[k] = Array.from(S[k]); }); delete o.pending; delete o.sheet;
+      // 이전 화면에서 열었던 비용 설명은 다음 화면의 첫 안내를 가리지 않게 한다.
+      o.sel = nextSelection;
       sessionStorage.setItem(KEY, JSON.stringify({ S: o, DB: { users: DB.users, posts: DB.posts, meetups: DB.meetups, reports: DB.reports } }));
     } catch (e) { /* 저장소를 쓸 수 없으면 이 페이지 안에서만 유지 */ }
   }
@@ -47,6 +49,8 @@
   const L = (ko, en) => (S.lang === 'ko' ? ko : en);
   const P = o => (o ? (o[S.lang] || o.ko || o.orig) : '');
   GL.esc = esc; GL.L = L;
+  const webGuide = !EMBED || window.name === 'gl-web';
+  const chat = webGuide ? GL.initGuideChat(S, save) : null;
 
   /* ── 작은 부품 ── */
   const IC = {
@@ -152,7 +156,7 @@
     const key = trKey(k), attrs = `data-act="tr" data-k="${k}" data-n="${n}" data-from="${lang}"`;
     if (S.pending.has(key)) return `<div class="trrow">${from}<span class="trnote">${L('번역 중…', 'Translating…')}</span></div>`;
     if (S.tr[key]) {
-      const note = miss ? L('번역 미연동 · 준비된 샘플 없음 → 원문 표시', 'Translation not connected · no sample → original shown') : L('자동 번역 · Mock 샘플', 'Auto-translated · mock sample');
+      const note = miss ? L('번역 예시가 없어 원문을 표시합니다', 'No sample available. Showing the original.') : L('번역 예시', 'Sample translation');
       return `<div class="trrow">${from}<span class="trnote on">${note}</span><button type="button" class="lnk" ${attrs}>${L('원문 보기', 'Show original')}</button>${mk('A02')}</div>`;
     }
     return `<div class="trrow">${from}<button type="button" class="lnk strong" ${attrs}>${L('번역 보기', 'Translate')}</button>${mk('A02')}</div>`;
@@ -177,7 +181,7 @@
         <span class="lang">${ic('globe')}${GL.LANG[p.lang]}</span>
         ${foreign && p.title[S.lang] ? `<span class="trnote on">${L('번역 미리보기', 'Translated preview')}</span>${mk('A02')}` : ''}
         <span class="sp"></span>
-        <span class="cnt">${ic('chat')}${n}</span>
+        <span class="cnt${p.type === 'q' && n === 0 ? ' waiting' : ''}">${ic('chat')}${p.type === 'q' && n === 0 ? L('첫 답변 대기', 'Awaiting first answer') : n}</span>
         <button type="button" class="savebtn${saved ? ' on' : ''}" data-act="save" data-id="${p.id}" aria-pressed="${saved}" aria-label="${L('저장', 'Save')}">${ic('mark')}</button>
       </div>
     </article>`;
@@ -253,7 +257,7 @@
       </section>
       <div class="catrow">${cats.map(c => `<button type="button" class="catbtn${S.cat === c.id ? ' on' : ''}" aria-pressed="${S.cat === c.id}" data-act="hcat" data-id="${c.id}"><i>${ic(CATIC[c.id])}</i><span>${catName(c.id)}</span></button>`).join('')}
         <a class="catbtn" href="${href('local')}"><i>${ic('shop')}</i><span>${L('매장', 'Stores')}</span></a>
-        <a class="catbtn" href="${href('local')}"><i>${ic('ticket')}</i><span>${L('쿠폰', 'Coupons')}</span></a>
+        <a class="catbtn" data-guide="A11" href="${href('local')}"><i>${ic('ticket')}</i><span>${L('쿠폰', 'Coupons')}</span></a>
       </div>
       ${sec(L('지금 동네 소식', 'Happening now'))}
       <div class="hscroll promos">
@@ -274,7 +278,7 @@
       ${ex ? `<div class="bandwrap"><section class="band">
         <div><small>${L('자동 번역 · 원문 보존', 'Auto-translation · original kept')}</small><h2>${L('어떤 언어로 써도 통하는 동네', 'Any language works here')}</h2>
           <p>${L('글은 쓴 사람의 언어 그대로 저장하고, 읽는 사람의 언어로 번역해 보여 줍니다. 원문은 언제든 다시 볼 수 있습니다.', 'Posts are stored in the writer’s language and shown translated for the reader. The original is always one tap away.')}</p>
-          <div class="row"><button type="button" class="ghost" data-act="open" data-id="p2">${L('번역 예시 보기', 'See an example')}</button>${mk('A02')}</div></div>
+          <div class="row"><button type="button" class="ghost" data-act="open" data-id="p2" data-guide="A02">${L('번역 예시 보기', 'See an example')}</button>${mk('A02')}</div></div>
         <div class="demo-chat" aria-hidden="true">
           <div class="bub b1"><small>${GL.LANG[ex.lang]} · ${L('원문', 'Original')}</small>${esc(ex.title.orig)}</div>
           <div class="bub b2"><small>한국어 · ${L('자동 번역', 'Auto-translated')}</small>${esc(ex.title.ko)}</div>
@@ -555,7 +559,7 @@
 
   function gheader() {
     const me = meId() ? user(meId()) : null;
-    return `<div class="gnote">${L('와이어프레임 시안입니다 · 색은 아직 정하지 않았고 사진은 시안용이며, 모든 글·매장·이름은 가상 데이터입니다', 'Wireframe prototype · colors are not decided yet, photos are placeholders, and all posts, stores and names are sample data')}</div>
+    return `<div class="gnote">${L('화면 시안 · 글과 매장 정보는 예시입니다', 'Prototype · Posts and places are examples')}</div>
       <header class="gh w-only">
         <a class="logo" href="${href('home')}" aria-label="${L('디아크 홈', 'The Ark home')}"><i aria-hidden="true"></i>디아크</a>
         <span class="sp"></span>
@@ -610,15 +614,19 @@
   /* ── 프로토타입 뷰어에 지금 상태 알리기 (같은 PC 안의 창끼리만 주고받는다) ── */
   const ORIGIN = /^https?:$/.test(location.protocol) ? location.origin : '*';
   function report() {
+    const action = guideAction;
+    guideAction = null;
+    if (action) chat?.show(action, explicitGuide);
+    explicitGuide = false;
     if (!EMBED || APPVIEW) return;
-    try { window.parent.postMessage({ gl: 1, type: 'state', page: PAGE, role: S.role, lang: S.lang, marks: S.marks, sel: S.sel, log: S.log, usage: S.usage, city: S.city, area: S.area }, ORIGIN); } catch (e) { /* 뷰어가 없으면 넘어간다 */ }
+    try { window.parent.postMessage({ gl: 1, type: 'state', page: PAGE, action, role: S.role, lang: S.lang, marks: webGuide ? !!S.webMarks : S.marks, sel: S.sel, log: S.log, usage: S.usage, city: S.city, area: S.area }, ORIGIN); } catch (e) { /* 뷰어가 없으면 넘어간다 */ }
   }
 
   /* ── 그리기 ── */
   function render() {
     const act = document.activeElement, fid = act && act.id ? act.id : null, pos = fid && act.selectionStart != null ? act.selectionStart : null;
     const y = window.scrollY;
-    document.body.classList.toggle('marks-on', EMBED && !APPVIEW && S.marks);
+    document.body.classList.toggle('marks-on', EMBED && !APPVIEW && (webGuide ? S.webMarks : S.marks));
     document.documentElement.lang = S.lang;
     document.title = (TITLES()[PAGE] || '') + ' — GLOBAL LOCAL';
     const screen = SC[PAGE] || SC.home;
@@ -633,7 +641,13 @@
   /* 동작이 끝난 뒤: 다른 페이지로 가야 하면 저장하고 이동, 아니면 다시 그린다 */
   function done() {
     if (HALT) return;
-    if (NAV) { const u = NAV; NAV = null; save(); if (REPLACE) location.replace(u); else location.href = u; return; }
+    if (NAV) {
+      const u = NAV;
+      NAV = null;
+      save(guideAction);
+      if (REPLACE) location.replace(u); else location.href = u;
+      return;
+    }
     S.flash = null; render(); save();
   }
 
@@ -727,23 +741,59 @@
     adminNew(el) { toast(L(`${el.dataset.v} 양식은 아직 만들지 않았어요 — 관리자 화면 설계 때 만듭니다`, `The form for “${el.dataset.v}” is not built yet`)); },
     /* 프로토타입 뷰어가 보내는 조작 */
     role(el) { S.role = el.dataset.v; S.sheet = null; },
-    marks(el) { S.marks = el.dataset.v != null ? el.dataset.v === '1' : !S.marks; },
+    marks(el) {
+      const option = webGuide ? 'webMarks' : 'marks';
+      S[option] = el.dataset.v != null ? el.dataset.v === '1' : !S[option];
+    },
     jump(el) { const d = el.dataset; if (d.role) S.role = d.role; else if (S.role === 'guest' && ['write', 'saved'].includes(d.to)) S.role = 'member'; if (d.to === 'local') S.localTab = 'stores'; go(d.to, d.id ? { id: d.id } : null); },
     clearLog() { S.log = []; S.usage = {}; }
   };
 
   document.addEventListener('error', e => { if (e.target instanceof HTMLImageElement && e.target.classList.contains('ph')) e.target.remove(); }, true);
+  // 페이지를 옮기는 동작은 안내 키만 넘겨 도착 화면에서 한 번 표시한다.
+  const guideActions = {
+    save: 'save', answer: 'answer', accept: 'answer', report: 'review', sendReport: 'review',
+    mod: 'review', join: 'join', adminNew: 'register', wide: 'search', hcat: 'feed',
+    social: 'A05', area: 'A03', ad: 'A11', cat: 'feed', topic: 'search', search: 'search',
+    write: 'write', submit: 'write', block: 'block', tr: 'A02', ai: 'A13', img: 'A08',
+    gps: 'A04', map: 'A04', signup: 'A06', verify: 'A06', loginTest: 'account',
+    sms: 'A07', push: 'A10', coupon: 'A11', redeem: 'A11', pay: 'A12', chat: 'A09',
+    lang: 'A01', ltab: 'directory', stores: 'directory', meets: 'directory'
+  };
+  const pageGuides = {
+    city: 'A03', login: 'account', me: 'account', saved: 'save', noti: 'A10',
+    local: 'directory', store: 'A11', meetup: 'join', search: 'search', write: 'write',
+    admin: 'review', biz: 'register'
+  };
+  let guideAction = S.sel;
+  let explicitGuide = false;
   document.addEventListener('click', e => {
+    const link = e.target.closest('#app a[href]');
+    if (chat && link && !e.ctrlKey && !e.metaKey && !e.shiftKey && !link.target) {
+      const target = Object.keys(pageGuides).find(name => link.getAttribute('href') === href(name));
+      if (target) save(link.dataset.guide || pageGuides[target]);
+    }
     const el = e.target.closest('[data-act]'); if (!el || el.disabled) return;
     const fn = A[el.dataset.act]; if (!fn) return;
-    fn(el); done();
+    const action = el.dataset.act;
+    explicitGuide = action === 'cost';
+    guideAction = el.dataset.guide || guideActions[action] || null;
+    if (explicitGuide) guideAction = el.dataset.id;
+    if (action === 'go') guideAction = pageGuides[el.dataset.to];
+    if (action === 'open' && !guideAction) guideAction = 'answer';
+    if (action === 'answer' && !S.ans.trim()) guideAction = null;
+    if (guideAction) S.sel = null;
+    fn(el);
+    if (S.sheet?.type === 'login') guideAction = 'account';
+    if (action === 'submit' && !NAV) guideAction = null;
+    done();
   });
   /* 머리말의 언어 메뉴는 바깥을 누르거나 Esc를 누르면 닫는다 */
   document.addEventListener('click', e => { document.querySelectorAll('.ghdrop[open]').forEach(d => { if (!d.contains(e.target)) d.open = false; }); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.ghdrop[open]').forEach(d => { d.open = false; }); });
   document.addEventListener('submit', e => {
     if (!e.target.matches('[data-form]')) return;
-    e.preventDefault(); A.search(); done();
+    e.preventDefault(); guideAction = 'search'; A.search(); done();
   });
   document.addEventListener('keydown', e => {
     if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('article[data-act]')) { e.preventDefault(); e.target.click(); }
@@ -763,7 +813,9 @@
     const d = e.data, av = document.querySelector('#appview iframe');
     /* 휴대폰 틀 안에서 Esc를 누르면 닫는다 */
     if (av && e.source === av.contentWindow && d && d.gl === 1 && d.type === 'appclose') { closeApp(); render(); save(); return; }
-    if (!EMBED || e.source !== window.parent || !d || d.gl !== 1 || d.type !== 'cmd' || !VIEWER_CMDS.includes(d.act)) return;
+    if (!EMBED || e.source !== window.parent || !d || d.gl !== 1 || d.type !== 'cmd') return;
+    if (d.act === 'help') { chat?.open(); return; }
+    if (!VIEWER_CMDS.includes(d.act)) return;
     A[d.act]({ dataset: d.data || {} }); done();
   });
   /* 뒤로 가기로 돌아왔을 때 저장된 상태를 다시 읽는다 */

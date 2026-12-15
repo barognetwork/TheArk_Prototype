@@ -6,22 +6,24 @@
 <meta name="robots" content="noindex">
 <title>GLOBAL LOCAL 프로토타입 — 웹 화면과 설계 메모</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="assets/viewer.css?v=202612151019">
+<link rel="stylesheet" href="assets/viewer.css?v=20261215d">
 </head>
-<body class="marks-on" data-mode="web">
+<body class="web-preview" data-mode="web">
+<header class="toolbar" id="toolbar"></header>
 <div class="desk">
+  <button class="scrim" type="button" data-act="menu" aria-label="화면 목록 닫기"></button>
   <aside class="rail" id="rail" aria-label="조작판"></aside>
   <main class="stage v-screen" id="stage">
     <div class="live m-web" id="live">
-      <div class="browser"><div class="bbar"><i></i><i></i><i></i><div class="addr" id="addr"></div><span class="zoom" id="zoom"></span></div>
-        <div class="bview" id="bview"><iframe id="frame" src="../index.html" title="실제 화면 (웹)"></iframe></div></div>
+      <iframe id="frame" name="gl-web" src="../index.html" title="디아크 웹 시안"></iframe>
     </div>
     <div id="paper" hidden></div>
   </main>
-  <aside class="insp" id="insp" aria-label="설계 메모"></aside>
+  <aside class="insp" id="insp" aria-label="기능 점검과 비용" tabindex="-1"></aside>
 </div>
 <noscript>이 화면은 자바스크립트가 켜져 있어야 동작합니다.</noscript>
-<script src="../assets/js/data/design.js?v=202612151019"></script>
-<script src="assets/viewer.js?v=202612151019"></script>
+<script src="../assets/js/data/design.js?v=20261215c"></script>
+<script src="../assets/js/data/guide.js?v=20261215d"></script>
+<script src="assets/viewer.js?v=20261215d"></script>
 </body>
 </html>
