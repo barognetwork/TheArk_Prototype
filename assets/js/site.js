@@ -559,12 +559,14 @@
       <header class="gh w-only">
         <a class="logo" href="${href('home')}" aria-label="${L('디아크 홈', 'The Ark home')}"><i aria-hidden="true"></i>디아크</a>
         <span class="sp"></span>
-        <button type="button" class="ghl keep" data-act="appview" aria-haspopup="dialog">${ic('phone')}${L('앱', 'App')}</button>
-        <a class="ghl keep${PAGE === 'city' ? ' on' : ''}" href="${href('city')}" title="${L('도시·지역 바꾸기', 'Change city or area')}">${ic('pin')}${esc(P(area().name))}</a>
-        <span class="seg sm" role="group" aria-label="${L('화면 언어', 'Display language')}"><button type="button" class="${S.lang === 'ko' ? 'on' : ''}" aria-pressed="${S.lang === 'ko'}" data-act="lang" data-v="ko">KO</button><button type="button" class="${S.lang === 'en' ? 'on' : ''}" aria-pressed="${S.lang === 'en'}" data-act="lang" data-v="en">EN</button></span>${mk('A01')}
+        <a class="ghl${PAGE === 'city' ? ' on' : ''}" href="${href('city')}" title="${L('도시·지역 바꾸기', 'Change city or area')}">${esc(P(city().name))} · ${esc(P(area().name))}${ic('down')}</a>
+        <i class="ghsep" aria-hidden="true"></i>
+        <details class="ghdrop"><summary class="ghl" aria-label="${L('화면 언어', 'Display language')}">${ic('globe')}${S.lang === 'ko' ? '한국어' : 'English'}${ic('down')}</summary>
+          <div class="ghmenu"><button type="button" class="${S.lang === 'ko' ? 'on' : ''}" aria-pressed="${S.lang === 'ko'}" data-act="lang" data-v="ko" lang="ko">한국어</button><button type="button" class="${S.lang === 'en' ? 'on' : ''}" aria-pressed="${S.lang === 'en'}" data-act="lang" data-v="en" lang="en">English</button></div></details>${mk('A01')}
+        <i class="ghsep" aria-hidden="true"></i>
         <a class="iconbtn${PAGE === 'noti' ? ' on' : ''}" href="${href('noti')}" aria-label="${L('알림', 'Notifications')}" title="${L('알림', 'Notifications')}">${ic('bell')}<i class="dot"></i></a>
         ${me ? `<a class="ghl me" href="${href('me')}">${avatar(me)}${esc(me.name)}</a><button type="button" class="pill" data-act="write">${L('글쓰기', 'Write')}</button>`
-          : `<a class="pill" href="${href('login')}">${L('로그인/회원가입', 'Log in / Sign up')}</a>`}
+          : `<a class="pill" href="${href('login')}">${L('로그인', 'Log in')}</a>`}
       </header>`;
   }
   /* 웹 화면에서 「앱」을 누르면 뜨는 휴대폰 틀 — 지금 보던 페이지를 앱 배치로 보여 준다 */
@@ -592,7 +594,7 @@
         <div><h4>${L('서비스', 'Service')}</h4>${a('home', L('홈', 'Home'))}${a('search', L('검색', 'Search'))}${a('local', L('매장·모임', 'Stores & meetups'))}${a('city', L('도시·지역 선택', 'Cities & areas'))}</div>
         <div><h4>${L('내 계정', 'Account')}</h4>${a('login', L('가입·로그인', 'Sign up / Log in'))}${a('me', L('내 정보', 'Me'))}${a('saved', L('저장함', 'Saved'))}${a('noti', L('알림', 'Notifications'))}</div>
         <div><h4>${L('운영', 'Operations')}</h4>${a('biz', L('매장·광고 관리', 'Stores & ads admin'))}${a('admin', L('운영자 검수', 'Moderation'))}${a('soon', L('확장 예정 기능', 'Coming later'))}</div>
-        <div><h4>${L('시안 안내', 'About this prototype')}</h4><a href="${ROOT}prototype/web.html" target="_top">${L('설계 메모와 함께 보기 · 웹', 'View with design notes · web')}</a><a href="${ROOT}prototype/app.html" target="_top">${L('설계 메모와 함께 보기 · 앱', 'View with design notes · app')}</a><button type="button" data-act="reset">${L('처음 상태로 되돌리기', 'Reset to the start')}</button></div>
+        <div><h4>${L('시안 안내', 'About this prototype')}</h4><a href="${ROOT}prototype/web.html" target="_top">${L('설계 메모와 함께 보기 · 웹', 'View with design notes · web')}</a><a href="${ROOT}prototype/app.html" target="_top">${L('설계 메모와 함께 보기 · 앱', 'View with design notes · app')}</a><button type="button" data-act="appview" aria-haspopup="dialog">${L('앱 화면으로 보기', 'See the app screen')}</button><button type="button" data-act="reset">${L('처음 상태로 되돌리기', 'Reset to the start')}</button></div>
       </div>
       <p class="gf-legal">${L('GLOBAL LOCAL 화면 시안 · 실제 서비스가 아닙니다. 모든 이름·매장·글·주소는 지어낸 가상 데이터이며, 입력한 내용은 이 브라우저 밖으로 전송되지 않습니다. 사진은 Unsplash의 무료 사진이며 시안용입니다.', 'GLOBAL LOCAL design prototype · not a live service. All names, stores, posts and addresses are made up, and nothing you type leaves this browser. Photos are free Unsplash photos used as placeholders.')}</p></footer>`;
   }
@@ -734,6 +736,9 @@
     const fn = A[el.dataset.act]; if (!fn) return;
     fn(el); done();
   });
+  /* 머리말의 언어 메뉴는 바깥을 누르거나 Esc를 누르면 닫는다 */
+  document.addEventListener('click', e => { document.querySelectorAll('.ghdrop[open]').forEach(d => { if (!d.contains(e.target)) d.open = false; }); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.ghdrop[open]').forEach(d => { d.open = false; }); });
   document.addEventListener('submit', e => {
     if (!e.target.matches('[data-form]')) return;
     e.preventDefault(); A.search(); done();

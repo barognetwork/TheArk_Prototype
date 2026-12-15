@@ -295,15 +295,18 @@ a.btn.wide { display: flex; }
 @media (min-width: 900px) {
   .m-only { display: none !important; }
   body { font-size: 1rem; }
-  /* 머리말: 로고 · 검색 · 오른쪽 메뉴 한 줄. 내용은 본문과 같은 폭(--wrap) 안에 둔다 */
-  .gh { position: sticky; top: 0; z-index: 20; min-height: 62px; display: flex; align-items: center; gap: 4px; padding: 0 max(24px, calc((100% - var(--wrap)) / 2 + 24px)); background: #ffffff; border-bottom: 1px solid var(--rule); }
-  .logo { display: inline-flex; align-items: center; gap: 9px; font-size: 1.4375rem; font-weight: 800; letter-spacing: -.03em; margin-right: 16px; white-space: nowrap; }
-  .logo i { width: 15px; height: 15px; border-radius: 50%; background: var(--persim); box-shadow: 9px 0 0 var(--green); margin-right: 9px; }
-  .ghl { position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 8px 10px; border-radius: var(--r-sm); font-size: .875rem; font-weight: 600; white-space: nowrap; }
-  .ghl:hover, .ghl.on { background: var(--paper-2); } .ghl .dot { position: absolute; top: 7px; right: 3px; } .ghl .ic { width: 18px; height: 18px; }
-  .pill { padding: 9px 16px; margin-left: 6px; border-radius: var(--r-sm); background: var(--persim); color: #ffffff; font-size: .875rem; font-weight: 700; white-space: nowrap; transition: filter var(--t-fast); }
-  .pill:hover { filter: brightness(1.1); }
-  .gh .seg.sm { margin: 0 6px; }
+  /* 머리말: 로고 · 지역 · 언어 · 알림 · 로그인 한 줄. 내용은 본문과 같은 폭(--wrap) 안에 둔다 */
+  .gh { position: sticky; top: 0; z-index: 20; min-height: 56px; display: flex; align-items: center; gap: 2px; padding: 0 max(24px, calc((100% - var(--wrap)) / 2 + 24px)); background: #ffffff; border-bottom: 1px solid var(--rule); }
+  .logo { display: inline-flex; align-items: center; gap: 8px; font-size: 1.1875rem; font-weight: 800; letter-spacing: -.03em; margin-right: 16px; white-space: nowrap; }
+  .logo i { width: 18px; height: 18px; border-radius: 5px; background: var(--text); }
+  .ghl { position: relative; display: inline-flex; align-items: center; gap: 5px; padding: 7px 8px; border-radius: var(--r-sm); font-size: .875rem; font-weight: 500; white-space: nowrap; cursor: pointer; }
+  .ghl:hover, .ghl.on, .ghdrop[open] > .ghl { background: var(--paper-2); } .ghl .ic { width: 18px; height: 18px; } .ghl .ic:last-child { width: 14px; height: 14px; stroke-width: 2; }
+  .ghsep { width: 1px; height: 14px; background: var(--rule); margin: 0 6px; flex: none; }
+  .ghdrop { position: relative; } .ghdrop > summary { list-style: none; } .ghdrop > summary::-webkit-details-marker { display: none; }
+  .ghmenu { position: absolute; top: calc(100% + 6px); right: 0; min-width: 136px; padding: 6px; display: grid; gap: 2px; background: #ffffff; border: 1px solid var(--rule); border-radius: var(--r-md); box-shadow: 0 8px 24px rgba(0, 0, 0, .12); }
+  .ghmenu button { padding: 8px 10px; border-radius: 6px; font-size: .875rem; text-align: left; } .ghmenu button:hover { background: var(--paper-2); } .ghmenu button.on { font-weight: 700; }
+  .gh .pill { padding: 6px 14px; margin-left: 8px; border-radius: var(--r-sm); border: 1px solid var(--text-3); background: #ffffff; color: var(--text); font-size: .875rem; font-weight: 600; white-space: nowrap; }
+  .gh .pill:hover { background: var(--paper-2); }
 
   .scr { max-width: 780px; min-height: 62vh; margin: 0 auto; padding: 32px 24px 80px; }
   .scr.p-search, .scr.p-saved, .scr.p-local { max-width: 1020px; }
@@ -353,6 +356,6 @@ a.btn.wide { display: flex; }
   .gf-legal { max-width: var(--wrap); margin: 0 auto; padding: 18px 24px 44px; border-top: 1px solid var(--rule); font-size: .8125rem; color: var(--text-2); line-height: 1.7; }
 }
 @media (min-width: 900px) and (max-width: 1099px) {
-  .bubbles { display: none; } .areas { grid-template-columns: repeat(4, 1fr); } .catrow { grid-template-columns: repeat(4, 1fr); } .ghl:not(.me):not(.keep) { display: none; }
+  .bubbles { display: none; } .areas { grid-template-columns: repeat(4, 1fr); } .catrow { grid-template-columns: repeat(4, 1fr); } 
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
